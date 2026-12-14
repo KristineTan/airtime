@@ -335,7 +335,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
   <!-- 5 debrief -->
   <section id="s5" class="paper debrief hide">
     <h1 class="serif dbTitle" id="dbTitle"></h1>
-    <p class="dbSub num" id="dbSub"></p>
+    <p class="dbSub num hide" id="dbSub"></p>
     <p class="dbDelta hide" id="dbDelta"></p>
     <p class="dbTopic">话题：<b id="dbTopic"></b><span class="dbCat" id="dbCat"></span></p>
 
@@ -348,7 +348,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 
     <div class="coach" id="coach">
       <h2>让 AI 当教练</h2>
-      <p class="lbl" id="coachHint">提示词已经写好话题和你的逐字稿。点一个 AI：先自动复制，再在新标签页打开。</p>
+      <p class="lbl" id="coachHint">提示词已经写好话题和你的逐字稿。点一个 AI，提示词会先复制到剪贴板，跳转之后请直接粘贴发送。</p>
       <div class="coachEmpty hide" id="coachEmpty">
         <p>先补上逐字稿，AI 才能给反馈</p>
         <textarea id="fillTx" rows="4" placeholder="把你刚才讲的内容打出来，或粘贴手机转写"></textarea>
@@ -596,7 +596,7 @@ function copyNow(text){let ok=false;const ta=document.createElement('textarea');
 function copy(text,okMsg){if(copyNow(text))toast(okMsg);else{toast('浏览器不让自动复制：请在「看看提示词」里手动全选复制。');$('promptBox').open=true}}
 $('copyTx').onclick=()=>copy(cur.tx,'逐字稿已复制');
 const pendingFill=()=>{if(!cur.tx&&$('fillTx').value.trim())commitTx($('fillTx').value)};
-$('copyPrompt').onclick=()=>{pendingFill();if(cur.tx)copy(prompt(),'提示词已复制，粘贴到任意 AI 就行')};
+$('copyPrompt').onclick=()=>{pendingFill();if(cur.tx)copy(prompt(),'提示词已复制到剪贴板，打开任意 AI 直接粘贴就行')};
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const stamp=()=>{const d=new Date(cur.ts);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
 $('dlTx').onclick=()=>download(new Blob([`话题：${cur.topic}\n题库：${cur.cat}\n查资料 ${cur.r} 分钟 · 开口 ${cur.s} 分钟\n口头禅 ${cur.fillers} 次 · 卡壳 ${cur.pauses} 次\n\n${cur.tx}\n`],{type:'text/plain;charset=utf-8'}),`airtime-${stamp()}.txt`);
@@ -610,7 +610,7 @@ const AIS=[
 $('aigrid').innerHTML=AIS.map(a=>`<button class="aibtn" data-ai="${a.k}"><span class="ailogo"><img src="https://www.google.com/s2/favicons?domain=${a.dom}&sz=64" alt="" width="30" height="30" loading="lazy"><b>${esc(a.fb)}</b></span><span>${esc(a.name)}</span></button>`).join('');
 $('aigrid').querySelectorAll('img').forEach(img=>{const fb=()=>{img.parentNode&&img.parentNode.classList.add('fb');img.remove()};img.addEventListener('error',fb);if(img.complete&&!img.naturalWidth)fb()});
 $('aigrid').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b||b.disabled)return;pendingFill();if(!cur.tx)return;const a=AIS.find(x=>x.k===b.dataset.ai);const p=prompt();
- copy(p,a.fill?`提示词已复制，${a.name} 会自动填好；没填上就直接粘贴`:'提示词已复制，打开后直接粘贴发送');
+ copy(p,a.fill?`提示词已复制到剪贴板。跳转到 ${a.name} 后会自动填好，没填上就直接粘贴`:`提示词已复制到剪贴板。跳转到 ${a.name} 后，请直接粘贴发送`);
  window.open(a.url(p),'_blank','noopener')};
 $('again').onclick=()=>startSpeak();
 $('newCase').onclick=()=>{clearInterval(tick);st.topic='';st.redrawn=false;setup();resetReel();show(1)};
