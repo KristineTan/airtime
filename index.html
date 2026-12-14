@@ -559,34 +559,39 @@ $('fillSave').onclick=()=>{if($('fillTx').value.trim())commitTx($('fillTx').valu
 
 function prompt(){
  const tx=cur.tx||'（无）';
- if(cur.lang==='en-US')return `I'm practicing thinking and speaking on my feet. I drew a random topic, researched it on my own for ${cur.r} minutes (no AI summaries), then closed my notes and explained my understanding out loud in ${cur.s} minute(s). Below is my transcript. It comes from speech-to-text, so ignore homophone errors. "[停]" marks a pause of 3+ seconds.
+ const qs=((BANK[cur.cat]||{}).q||[]);
+ if(cur.lang==='en-US')return `I'm practicing thinking fast and speaking clearly. I drew a random topic, researched it on my own for ${cur.r} minutes using only a search engine (no AI), then put my notes away and explained it out loud in ${cur.s} minute(s). Below is my transcript. It comes from speech-to-text, so ignore homophone errors. "[停]" marks a pause of 3+ seconds.
 
 Topic: ${cur.topic}
+The three questions I was supposed to answer, in order:
+${qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}
 Transcript: ${tx}
 
-The point of this practice is to form and state my OWN judgment, not to recite facts. Act as my coach. Judge how I think and how I say it. Do not re-explain the topic, and do not give me your opinion on the topic. Keep your whole answer under 200 words, in exactly this format:
+The point of this practice is to explain something clearly and fluently: say what it is first, give a concrete example, and keep going without getting stuck. Act as my speaking coach. Judge how clearly and smoothly I explained it. Do not re-explain the topic for me. Keep your whole answer under 200 words, in exactly this format:
 
 1. One-line verdict: the defining trait of this round.
-2. Scores (1–5 each): Clear judgment / Judgment stated first / Evidence & examples / Accurate understanding / Concise & fluent.
-3. My judgment: state the judgment I actually made in one sentence. If I only described the topic and never took a stance, say so plainly.
+2. Scores (1–5 each): Clear explanation / Structure / Concrete example / Accurate understanding / Fluency.
+3. The three questions: for each one, say in one line whether I answered it, answered it thinly, or skipped it.
 4. The one fix: quote my words, then a rewrite I could actually say out loud.
-5. A sharper version of my judgment: the same position, said as a bolder, more specific first sentence, under 25 words.
+5. A better opening: one sentence (under 30 words) that says what "${cur.topic}" is in plain words, which I can use as my first line next round.
 6. Next round, practice just one thing: one concrete action.
 
 If I made a clear factual error, point out one in a final sentence; otherwise skip it.`;
- return `我在做一个思维和表达敏捷度的练习：随机抽到一个话题，自己查了 ${cur.r} 分钟资料（没用 AI 总结），然后合上资料，用 ${cur.s} 分钟口头讲出我的理解。下面是我讲话的逐字稿，来自语音转写，可能有同音错字，请不要因此扣分。「[停]」表示停顿了 3 秒以上。
+ return `我在练习「才思敏捷、表达流利」：随机抽到一个话题，只用搜索引擎自己查了 ${cur.r} 分钟资料（没用 AI），然后把笔记放一边，用 ${cur.s} 分钟口头讲出来。下面是我讲话的逐字稿，来自语音转写，可能有同音错字，请不要因此扣分。「[停]」表示停顿了 3 秒以上。
 
 话题：${cur.topic}
+我要回答的三个问题（按顺序）：
+${qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}
 逐字稿：${tx}
 
-这个练习的重点是形成并说出我自己的判断，不是复述知识。请你当我的教练，只评价我怎么想、怎么说；不要替我把这个知识重新讲一遍，也不要给出你自己对这个话题的观点。总长度控制在 300 字以内，严格按下面的格式：
+这个练习的重点是把一件事讲清楚、讲流利：先说清楚它是什么，再给具体的例子，讲的过程中少卡壳、少口头禅。请你当我的表达教练，只评价我讲得清不清楚、顺不顺；不要替我把这个知识重新讲一遍。总长度控制在 300 字以内，严格按下面的格式：
 
 1. 一句话总评：我这一轮最大的特点是什么。
-2. 打分（各 1–5 分）：判断鲜明 / 判断先行 / 依据和例子 / 理解准确 / 简洁流畅。
-3. 我的判断：用一句话说出我这一轮实际表达的判断。如果我只是在介绍这个话题、没有表态，请直接指出来。
+2. 打分（各 1–5 分）：讲清楚了吗 / 结构清晰 / 例子具体 / 理解准确 / 简洁流畅。
+3. 三个问题：逐条用一句话说我答到了、答得浅，还是没答到。
 4. 最该改的一处：引用我的原话，再给出改写后的说法，要口语化、能直接说出口。
-5. 更鲜明的判断：保持我的立场，把它改写成一句更明确、更有锋芒的开场，不超过 30 字。
-6. 下一轮只练一件事：一个具体动作，比如"第一句就说判断"。
+5. 更好的开场：用一句大白话把「${cur.topic}」是什么讲清楚，不超过 40 字，我下一轮可以直接拿来当第一句。
+6. 下一轮只练一件事：一个具体动作，比如"第一句就说它是什么"或"每段只讲一个意思"。
 
 如果我讲的内容有明显的事实错误，在最后用一句话指出一处；没有就不用提。`;
 }
