@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-impeccable-ignore="hard-offset-shadow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airtime 表达训练工具</title>
+<meta name="description" content="随机抽题、限时自己查资料、开口把它讲清楚，再用逐字稿和 AI 复盘。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Playfair+Display:wght@900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Airtime — friendly learning-app skin. Light theme only. */
+:root{
+ --ground:#FBF6F6;--surface:#FFFFFF;--ink:#2B1A1E;--muted:#6A5559;--hairline:#F0E3E5;
+ --grape:#C41E3A;--grape-dk:#9E1830;--grape-tint:#FCEBEE;--grape-hover:#D3304C;--grape-press:#80111F;--on-grape:#FFFFFF;
+ --sun:#FFD45C;--sun-soft:#FFE699;--mint:#34C38F;--mint-ink:#0F7A55;--mint-tint:#E0F7EE;
+ --coral:#FF7A59;--coral-ink:#B4361B;--coral-tint:#FFEDE6;
+ --stage:#4A0E1B;--stage-2:#7A1428;--stage-text:#FFF5F6;--stage-muted:#F2C9D0;
+ --shadow-card:0 1px 2px rgba(60,20,28,.06),0 10px 30px -12px rgba(60,20,28,.18);
+ --display:"Nunito","Noto Sans SC",system-ui,sans-serif;
+ --body:"Noto Sans SC",system-ui,sans-serif;
+ --ease:cubic-bezier(.16,1,.3,1);
+ --ico-chk-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+ --ico-chk-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239E1830' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+ --ico-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236A5559' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5l4.5 4.5L6 12.5'/%3E%3C/svg%3E");
+ --ico-chev-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239E1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5l4.5 4.5L6 12.5'/%3E%3C/svg%3E");
+ --ico-chev-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F2C9D0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5l4.5 4.5L6 12.5'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,.serif{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
+h1{font-size:clamp(26px,4.2vw,40px);line-height:1.15;margin:0 0 10px}
+h2{font-size:20px;font-weight:800;margin:0 0 6px}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+::selection{background:var(--grape-tint);color:var(--ink)}
+textarea{caret-color:var(--grape-dk);width:100%;border:2px solid var(--hairline);border-radius:14px;background:#fff;padding:12px 14px;font-size:16px;resize:vertical;transition:border-color .15s}
+textarea:focus{border-color:var(--grape-dk);outline:none}
+*:focus-visible{outline:3px solid var(--grape-dk);outline-offset:3px}
+summary::-webkit-details-marker{display:none}
+details>summary{list-style:none;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;margin-top:10px}
+details>summary::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--ico-chev) center/contain no-repeat;transition:transform .2s var(--ease)}
+details[open]>summary::before{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* buttons: chunky with press depth */
+button{cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:0 22px;font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.01em;transition:background-color .15s,border-color .15s,color .15s,box-shadow .1s,transform .1s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wine{background:var(--grape);color:var(--on-grape);box-shadow:0 4px 0 var(--grape-press)}
+.wine:hover:not(:disabled){background:var(--grape-hover)}
+.wine:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--grape-press)}
+.ghost,.sec{background:#fff;color:var(--ink);border:2px solid var(--hairline);box-shadow:0 4px 0 var(--hairline)}
+.ghost:hover:not(:disabled),.sec:hover:not(:disabled){border-color:#D3D6E6;background:#FBFBFE}
+.ghost:active:not(:disabled),.sec:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--hairline)}
+.pri{background:var(--ink);color:#fff}
+.big{min-height:56px;font-size:18px;padding:0 34px}
+.link{background:none;border:0;box-shadow:none;min-height:0;padding:2px;font-size:14px;font-weight:800;color:var(--grape-dk);border-radius:6px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#EFB8C2}
+.link:hover:not(:disabled){color:var(--on-grape);text-decoration-color:currentColor}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:13px;color:var(--muted);font-weight:500}
+.center{text-align:center;width:100%}
+.nw{display:inline-block;white-space:nowrap}
+
+/* header */
+header{background:var(--surface);border-bottom:1px solid var(--hairline)}
+.hd{max-width:1000px;margin:auto;padding:12px max(5vw,16px);display:flex;align-items:center;gap:12px}
+.logo{font-family:"Playfair Display",Georgia,serif;font-size:28px;font-weight:900;color:var(--grape-dk);letter-spacing:0;line-height:1.1}
+.logo small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+nav{margin-left:auto;display:flex;gap:4px;flex:none;background:var(--ground);border-radius:999px;padding:4px}
+nav button{white-space:nowrap;background:transparent;color:var(--muted);min-height:38px;padding:0 16px;border-radius:999px;font-size:15px;box-shadow:none}
+nav button:hover:not(:disabled):not([aria-pressed=true]){color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--grape-tint);color:var(--grape-dk)}
+nav button:disabled{opacity:.5}
+@media(max-width:600px){.logo{font-size:23px}.logo small{font-size:11px}nav button{min-height:34px;padding:0 12px;font-size:14px}}
+
+main,.log{max-width:1000px;margin:auto;padding:24px max(5vw,16px) 56px}
+
+/* progress */
+.prog{max-width:520px;margin:0 auto 22px}
+.prog .track{height:8px;border-radius:8px;background:var(--hairline);overflow:hidden}
+.prog .track i{display:block;height:100%;width:12.5%;background:var(--grape);border-radius:8px;transition:width .6s var(--ease)}
+.prog ol{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;color:var(--muted);text-align:center;font-weight:500}
+.prog li.done{color:var(--grape-dk);font-weight:700}
+.prog li.done::before{content:"";display:inline-block;width:12px;height:12px;margin-right:3px;vertical-align:-1px;background:var(--ico-chk-g) center/contain no-repeat}
+.prog li.on{color:var(--ink);font-weight:800}
+
+/* cards */
+.paper,.focus{background:var(--surface);border-radius:20px;box-shadow:var(--shadow-card);padding:clamp(22px,4vw,40px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.chips button{background:#fff;color:var(--ink);border:2px solid var(--hairline);box-shadow:none;font-family:var(--body);font-weight:500;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px}
+.chips button:hover:not([aria-pressed=true]):not(:disabled){border-color:#EFB8C2}
+.chips button[aria-pressed=true]{background:var(--grape-tint);color:var(--grape-dk);border-color:var(--grape);font-weight:700}
+
+/* step 1: draw */
+.stage1{display:flex;flex-direction:column;align-items:center}
+.focus{width:min(620px,100%);padding:clamp(24px,4vw,36px) clamp(18px,4vw,36px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.s1h{font-size:clamp(24px,3.6vw,30px);margin:0 0 4px;color:var(--ink)}
+.stepLbl{display:flex;align-items:center;gap:8px;justify-content:flex-start;align-self:stretch;text-align:left;font-size:17px;font-weight:500;color:var(--muted);margin:20px 0 10px}
+.stepLbl i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid currentColor;font-family:var(--display);font-size:14px;font-weight:900}
+.stepLbl small{font-weight:400;color:var(--muted);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;justify-content:center;align-self:stretch;gap:8px;margin:0 0 4px;max-width:100%}
+.seg button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;font-family:var(--body);font-size:14px;font-weight:500;background:#fff;color:var(--ink);border:2px solid var(--hairline);box-shadow:0 3px 0 var(--hairline);transition:transform .12s var(--ease),border-color .12s,box-shadow .12s,background .12s}
+.seg button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.seg button:hover:not([aria-pressed=true]):not(:disabled){border-color:var(--c);transform:translateY(-1px)}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,#fff);border-color:var(--c);color:var(--ink);font-weight:700;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#fff)}
+.seg button[aria-pressed=true]::before{width:18px;height:18px;background:var(--ico-chk-w) center/12px no-repeat,color-mix(in srgb,var(--c) 85%,#1E2140)}
+.seg button:disabled{opacity:.4;cursor:default}
+.reel{position:relative;flex:none;width:100%;height:80px;overflow:hidden;margin:6px 0 20px;border:2px dashed #EFB8C2;border-radius:20px;background:var(--grape-tint);transition:border-color .2s,background .2s}
+.strip{position:absolute;left:0;right:0;top:-80px;will-change:transform}
+.strip div{height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--display);font-size:clamp(28px,6vw,42px);font-weight:900;color:#B98A93;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s}
+.strip div.hit{opacity:1;color:var(--grape-dk)}
+.reel.idle .strip div:not(.ph):not(.hit){opacity:0}
+.strip div.ph{color:#8A3A48;font-size:clamp(17px,3.4vw,20px);font-weight:500;font-family:var(--body)}
+.reel.done{border-style:solid;border-color:var(--grape-dk);background:#fff}
+#draw{min-width:min(260px,100%);min-height:60px;font-size:20px;letter-spacing:.06em}
+.drawWrap{min-height:64px}
+.result{width:100%;text-align:left;animation:rise .45s var(--ease);transition:opacity .2s}
+.result.dim{opacity:.35;pointer-events:none}
+.resHead{font-size:14px;color:var(--muted);margin:0 0 6px}
+.resHead b{color:var(--ink);font-family:var(--display);font-weight:900;font-size:17px}
+.qs,.prepQs ol{list-style:none;counter-reset:q;padding:0;margin:8px 0 22px}
+.qs li,.prepQs li{counter-increment:q;position:relative;padding-left:36px;margin:10px 0;line-height:1.6}
+.qs li::before,.prepQs li::before{content:counter(q);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--grape-tint);color:var(--grape-dk);font-family:var(--display);font-weight:900;font-size:13px;display:grid;place-items:center}
+.stepLbl.now{color:var(--ink);font-weight:800}
+.stepLbl.now i{background:var(--grape);border-color:var(--grape);color:var(--on-grape)}
+.resBtns{display:flex;flex-direction:column;align-items:center;gap:14px}
+.resBtns .wine{width:min(300px,100%);min-height:56px;font-size:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.s1privacy{font-size:12px;color:var(--muted);margin:14px 0 0;text-align:center}
+.privacy{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* step 2: prep */
+.prep{text-align:center;padding-top:clamp(26px,4vw,44px);padding-bottom:clamp(28px,5vw,48px)}
+.prepTopic{font-size:clamp(44px,10vw,84px);line-height:1.08;margin:clamp(6px,2vw,16px) 0 clamp(10px,2vw,16px);text-wrap:balance;overflow-wrap:break-word;hyphens:auto;color:var(--ink);font-weight:900}
+.clock{font-weight:800;line-height:1;letter-spacing:-.02em}
+.prep .clock{font-size:clamp(44px,8vw,68px);color:var(--grape-dk)}
+.prep .clock.low{color:var(--coral-ink)}
+.prepQs{max-width:34em;margin:clamp(20px,3vw,30px) auto 0;text-align:left}
+.qlbl{font-size:15px;color:var(--grape-dk);font-weight:700;margin-bottom:2px;cursor:pointer;text-align:center;list-style:none}
+.prepQs .qlbl::before{background-image:var(--ico-chev-g)}
+.prepQs ol{font-size:17px;margin:4px 0 0}
+.prepRule{display:inline-flex;align-items:center;gap:10px;margin:22px auto 6px;padding:12px 20px;border-radius:16px;background:#FFF3C4;border:2px solid var(--sun);color:var(--ink);font-family:var(--display);font-size:clamp(18px,2.6vw,21px);font-weight:800;line-height:1.3}
+.prepRule b{color:var(--coral-ink);font-weight:900}
+.prepRule .noai{width:24px;height:24px;flex:none;color:var(--coral-ink)}
+.prepBtns{margin-top:22px}
+.prepBtns{justify-content:center}
+.quit{margin:16px 0 0}.quit .link{color:var(--muted);text-decoration-color:var(--hairline);font-weight:700}
+
+/* step 3: speak stage */
+.board{background:linear-gradient(160deg,var(--stage) 0%,var(--stage-2) 100%);color:var(--stage-text);border-radius:24px;padding:clamp(24px,4vw,44px);position:relative;overflow:clip;box-shadow:0 18px 40px -18px rgba(74,14,27,.5)}
+.board .lbl{color:var(--stage-muted)}
+.spBar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.langbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none;border-radius:999px;min-height:34px;padding:0 14px;font-family:var(--body);font-size:13px;font-weight:500}
+.langbtn svg{width:14px;height:14px}
+.langbtn:hover{background:rgba(255,255,255,.2)}
+.spTopic{font-size:clamp(42px,9.5vw,80px);line-height:1.06;margin:clamp(16px,3vw,28px) 0 14px;color:#fff;text-align:center;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+.spStatus{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:clamp(16px,3vw,26px)}
+.recpill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 13px;border-radius:999px;background:#fff;color:var(--ink);font-family:var(--display);font-size:15px;font-weight:800;box-shadow:0 6px 16px -6px rgba(40,8,16,.45)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#D9B9BF;flex:none}
+.recpill.on .dot{background:var(--coral);animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,91,.55)}70%{box-shadow:0 0 0 10px rgba(255,107,91,0)}100%{box-shadow:0 0 0 0 rgba(255,107,91,0)}}
+.meter{display:inline-flex;align-items:center;gap:3px;height:20px}
+.meter i{display:block;width:4px;height:100%;border-radius:2px;background:#F2A900;transform:scaleY(.15);transform-origin:center;transition:transform .08s linear}
+.recpill:not(.on) .meter i{background:#EED6DA}
+.speak .clock{font-size:clamp(26px,4.5vw,34px);color:#fff}
+.board .clock.low{color:#FFB3A9}
+.spQs{max-width:40em;margin:0 auto 16px;font-size:14px;color:#FBE1E6}
+.spQs summary{color:var(--stage-muted);font-size:13px;margin:0;text-align:center}
+.spQs summary::before{background-image:var(--ico-chev-w)}
+.spQs ol{margin:6px 0 0;padding-left:1.4em;line-height:1.6}.spQs li{margin:2px 0}
+.live{height:clamp(170px,30vh,280px);overflow-y:auto;overscroll-behavior:contain;padding:4px 6px;font-size:20px;line-height:1.75;color:var(--stage-text);scrollbar-color:rgba(255,255,255,.3) transparent;white-space:pre-wrap;overflow-wrap:break-word}
+.live.scrolled{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 28px);mask-image:linear-gradient(to bottom,transparent 0,#000 28px)}
+.live.idle{color:var(--stage-muted)}
+.live.err{height:auto;min-height:0;color:#FFE7A8;background:rgba(255,200,61,.14);border:1px solid rgba(255,200,61,.5);border-radius:14px;padding:12px 14px;font-size:16px;-webkit-mask-image:none;mask-image:none}
+.board textarea{background:#fff;color:var(--ink);border-color:transparent}
+.spBtns{justify-content:center;margin-top:20px}
+.spBtns button.pri{flex:0 1 280px}.spBtns button.ghost{flex:0 1 auto}
+.board .pri{background:#fff;color:var(--grape-dk);box-shadow:0 4px 0 #2A0710}
+.board .pri:hover:not(:disabled){background:#FFF6F7}
+.board .pri:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 #2A0710}
+.board .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.board .ghost:hover:not(:disabled){border-color:#fff;background:rgba(255,255,255,.08)}
+.board .ghost:active:not(:disabled){box-shadow:0 0 0 transparent}
+.board .privacy{color:var(--stage-muted);font-size:12px;line-height:1.6;margin-top:16px}
+/* 3-2-1 handover: the one authored motion moment */
+.handover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(74,14,27,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:inherit;animation:hoIn .3s var(--ease)}
+.handover.out{animation:hoOut .35s var(--ease) forwards}
+.hoNum{font-family:var(--display);font-size:clamp(120px,24vw,200px);font-weight:900;line-height:1;color:#fff}
+.hoNum.tick{animation:count .9s var(--ease)}
+.hoNum.wait{font-size:0}
+.hoTip{margin:0 0 4px;font-family:var(--display);font-size:clamp(24px,4vw,32px);font-weight:900;color:#fff;letter-spacing:.02em;animation:tipIn .6s var(--ease) both}
+@keyframes tipIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hoTip{animation:none}}
+.hoMsg{margin:0;font-size:18px;font-weight:500;color:var(--stage-muted)}
+@keyframes count{from{opacity:0;transform:scale(1.5);filter:blur(10px)}55%{opacity:1;transform:scale(1);filter:blur(0)}to{opacity:.85;transform:scale(.96)}}
+@keyframes hoIn{from{opacity:0;backdrop-filter:blur(0)}}
+@keyframes hoOut{to{opacity:0;backdrop-filter:blur(0);visibility:hidden}}
+/* desktop fold: keep 我讲完了 visible on short laptop screens */
+@media (min-width:601px) and (max-height:900px){.speak{padding-top:22px;padding-bottom:22px}.spTopic{font-size:clamp(40px,7.5vh,64px);margin:10px 0 10px}.spStatus{margin-bottom:12px}.speak .live{height:clamp(120px,22vh,200px)}.spQs{margin-bottom:10px}.spBtns{margin-top:14px}.speak .privacy{margin-top:10px}main{padding-top:16px}.prog{margin-bottom:14px}}
+
+/* step 4: debrief */
+.debrief{padding-top:clamp(28px,4vw,44px)}
+.dbTitle{font-size:clamp(36px,6.4vw,56px);line-height:1.08;margin:0}
+.dbSub{font-size:clamp(18px,2.4vw,22px);font-weight:800;margin:10px 0 0}
+.dbDelta{display:inline-flex;align-items:center;margin:12px 0 0;padding:4px 12px;border-radius:999px;background:var(--mint-tint);color:var(--mint-ink);font-size:14px;font-weight:700}
+.dbDelta.up{background:var(--coral-tint);color:var(--coral-ink)}
+.dbTopic{margin:14px 0 0;font-size:14px;color:var(--muted)}.dbTopic b{color:var(--ink)}
+.dbCat{margin-left:8px}.dbCat::before{content:"· "}
+.dbSec{margin-top:clamp(32px,5vw,44px)}
+.debrief h2{font-size:20px;margin:0 0 4px}
+.psKey{color:var(--coral-ink);font-weight:700}
+.tx{margin-top:12px;font-size:17px;line-height:1.9;white-space:pre-wrap;overflow-wrap:break-word;max-width:68ch}
+.tx mark{background:var(--sun-soft);color:var(--ink);border-radius:6px;padding:1px 3px}
+.tx .ps{color:var(--coral-ink);font-weight:700}
+#editBox textarea{margin-top:10px}#editBox .ghost{margin-top:10px}
+.coach{margin-top:clamp(32px,5vw,44px);background:var(--grape-tint);border-radius:20px;padding:clamp(20px,3vw,28px)}
+.coach .lbl{color:#6B3A43}
+.coach .link{color:var(--grape-dk)}
+.coachEmpty p{margin:4px 0 10px;font-weight:800;color:var(--coral-ink)}
+.coachEmpty textarea{margin-bottom:10px;border-color:#F4CDD4}
+.aigrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 8px}
+.aigrid .aibtn{flex:0 0 calc((100% - 40px)/5)}
+@media(max-width:600px){.aigrid .aibtn{flex-basis:calc((100% - 20px)/3)}}
+.aibtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;padding:10px 4px;background:#fff;color:var(--ink);border:2px solid #fff;border-radius:16px;box-shadow:0 4px 0 #F4CDD4;font-size:14px;font-weight:800}
+.aibtn:hover:not(:disabled){border-color:#EFB8C2}
+.aibtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 #F4CDD4}
+.aibtn:disabled{opacity:.45}
+.ailogo{position:relative;width:32px;height:32px;display:grid;place-items:center}
+.ailogo img{width:32px;height:32px;border-radius:9px;display:block}
+.ailogo b{display:none;width:32px;height:32px;border-radius:50%;background:var(--grape-tint);color:var(--grape-dk);font-family:var(--display);font-size:15px;font-weight:900;line-height:32px;text-align:center}
+.ailogo.fb b{display:block}
+.toast{font-size:14px;margin:6px 0 0;color:var(--muted)}.toast:empty{display:none}
+.toast.on{color:var(--on-grape);background:var(--grape);display:inline-block;padding:7px 14px;border-radius:12px;font-weight:700;animation:rise .3s var(--ease)}
+.coachMore{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:10px}
+.coachMore details summary{margin:0;color:#6B3A43}
+#promptBox{flex:1 1 100%}
+#promptView{white-space:pre-wrap;font:inherit;font-size:14px;background:#fff;padding:14px;border-radius:14px;margin:10px 0 0;max-height:340px;overflow:auto}
+.next{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,4vw,36px)}
+.next .wine{flex:3 1 240px}.next .ghost{flex:1 1 160px}
+.more{margin-top:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.toolbar button{min-height:44px;padding:0 16px;font-size:15px}
+
+/* log */
+.fig{position:relative;height:220px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-card);margin:12px 0 22px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:16px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.lg-grape{background:var(--grape-press)}.lg-coral{background:var(--coral)}
+.entry{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-card);padding:14px 18px;margin-bottom:10px}
+.entry summary{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;color:var(--ink);font-size:16px;margin:0}
+.entry summary b{flex:1 1 12em;font-family:var(--display);font-weight:800}
+.entry .meta{font-size:13px;color:var(--muted)}
+.entry pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--ground);border-radius:12px;padding:12px 14px}
+.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:999px}
+#resCat{color:var(--ink)!important;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
+
+.fold{width:100%;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .35s var(--ease)}
+.fold.open{grid-template-rows:1fr;opacity:1}
+.foldIn{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;width:100%}
+@media (prefers-reduced-motion:reduce){.fold{transition:none}}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin:2px 0 18px}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 16px;text-align:left;border-radius:16px}
+.modes button b{font-family:var(--display);font-size:17px;font-weight:900}
+.modes button span{font-size:14px;color:var(--muted);font-weight:500}
+.modes button[aria-pressed=true] span{color:inherit}
+@media (max-width:420px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <div class="logo serif">Airtime<small>表达训练工具</small></div>
+  <nav><button id="tabPlay" aria-pressed="true">练习</button><button id="tabLog" aria-pressed="false">发言记录</button></nav>
+</div></header>
+
+<main id="play">
+  <div class="prog" id="prog" aria-label="进度"><div class="track"><i id="progFill"></i></div><ol id="steps"><li>抽题</li><li>搜索</li><li>表达</li><li>复盘</li></ol></div>
+
+  <!-- 1 case -->
+  <section id="s1" class="stage1">
+
+    <!-- tier 2: the one focus -->
+    <div class="focus">
+      <h1 class="serif s1h">抽到哪个，就讲哪个</h1>
+      <p class="stepLbl now" id="lbl1"><i>1</i>选一个类别</p>
+      <div class="seg cats" id="cats" role="group" aria-label="题库"></div>
+      <div class="fold" id="step2" inert><div class="foldIn">
+      <p class="stepLbl" id="lbl2"><i>2</i>抽一个话题，并在你的笔记本上记下相关问题</p>
+      <div class="reel" id="reel" aria-live="polite"><div class="strip" id="strip"></div></div>
+      <div class="center drawWrap" id="drawWrap"><button class="wine big" id="draw">抽一个</button></div>
+      </div></div>
+      <div class="result hide" id="result">
+        <p class="resHead hide"><span id="resCat"></span> · 围绕「<b id="topic"></b>」想清楚三件事</p>
+        <ol class="qs" id="qs"></ol>
+        <p class="stepLbl" id="lbl3"><i>3</i>选一个表达时长</p>
+        <div class="chips modes" id="rtime"></div>
+        <div class="resBtns">
+          <button class="wine" id="toPrep">开始准备 →</button>
+          <button class="link" id="redraw">再抽一次（仅一次）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- tier 3: settings, collapsed -->
+        <p class="s1privacy">只录音、不录像，录音只存在你自己的设备上</p>
+  </section>
+
+  <!-- 2 prep -->
+  <section id="s2" class="paper prep hide">
+    <h1 class="serif prepTopic" id="prepTopic"></h1>
+    <div class="clock num" id="rclock">10:00</div>
+    <p class="prepRule"><svg class="noai" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>只用搜索引擎，<b>不要用 AI</b></span></p>
+    <details class="prepQs" id="prepQsBox"><summary class="qlbl">点击回看要回答的问题</summary><ol id="prepQs"></ol></details>
+    <div class="row prepBtns"><button class="wine big" id="toCall">准备好了，开口 →</button><button class="ghost" id="pause">暂停</button></div>
+    <p class="quit"><button class="link" id="giveUp">放弃这题</button></p>
+  </section>
+
+  <!-- 4 speak -->
+  <section id="s4" class="board speak hide">
+    <div class="spBar"><span class="lbl" id="spCat"></span><button class="langbtn" id="langBtn"></button></div>
+    <h1 class="serif spTopic" id="spTopic"></h1>
+    <div class="spStatus"><span class="recpill" id="recPill"><span class="dot" id="dot"></span><span id="recState">准备</span><span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><span class="clock num" id="sclock">1:00</span></div>
+    <details class="spQs" id="spQsBox" open><summary>要回答的问题</summary><ol id="spQs"></ol></details>
+    <div class="live idle" id="live" aria-live="polite">开始讲吧，转写会出现在这里。</div>
+    <textarea id="manual" class="hide" rows="4" style="margin-top:10px" placeholder="这个浏览器不支持实时转写。讲完后在这里打字或粘贴手机转写。"></textarea>
+    <div class="row spBtns"><button class="pri big" id="endSpeak">我讲完了 →</button><button class="ghost" id="restart">重来（不记录）</button></div>
+    <p class="privacy">只录音，不录像。录音文件只保存在你自己的设备上，不会上传。实时转写由浏览器提供（Chrome 会用 Google 的语音识别服务）。</p>
+    <div class="handover hide" id="handover" aria-live="assertive"><p class="hoTip">把笔记放一边</p><div class="hoNum num" id="hoNum">3</div><p class="hoMsg" id="hoMsg">深呼吸，准备开口</p></div>
+  </section>
+
+  <!-- 5 debrief -->
+  <section id="s5" class="paper debrief hide">
+    <h1 class="serif dbTitle" id="dbTitle"></h1>
+    <p class="dbSub num" id="dbSub"></p>
+    <p class="dbDelta hide" id="dbDelta"></p>
+    <p class="dbTopic">话题：<b id="dbTopic"></b><span class="dbCat" id="dbCat"></span></p>
+
+    <div class="dbSec" id="txSec">
+      <h2>逐字稿</h2>
+      <p class="lbl">黄色是口头禅，<span class="psKey">[停]</span> 是卡住 3 秒以上的地方</p>
+      <div class="tx" id="tx"></div>
+      <details id="editBox"><summary>修改逐字稿（转写有错字时）</summary><textarea id="txEdit" rows="5"></textarea><button class="ghost" id="reTx">更新</button></details>
+    </div>
+
+    <div class="coach" id="coach">
+      <h2>让 AI 当教练</h2>
+      <p class="lbl" id="coachHint">提示词已经写好话题和你的逐字稿。点一个 AI：先自动复制，再在新标签页打开。</p>
+      <div class="coachEmpty hide" id="coachEmpty">
+        <p>先补上逐字稿，AI 才能给反馈</p>
+        <textarea id="fillTx" rows="4" placeholder="把你刚才讲的内容打出来，或粘贴手机转写"></textarea>
+        <button class="ghost" id="fillSave">保存逐字稿</button>
+      </div>
+      <div class="aigrid" id="aigrid"></div>
+      <div class="toast" id="msg" role="status"></div>
+      <div class="coachMore"><button class="link" id="copyPrompt">只复制（用别的 AI）</button>
+      <details id="promptBox"><summary>看看提示词</summary><pre id="promptView"></pre></details></div>
+    </div>
+
+    <div class="next"><button class="wine big" id="again">再讲一遍</button><button class="ghost" id="newCase">换一题</button></div>
+    <details class="more"><summary>更多</summary>
+      <div class="toolbar">
+        <button class="ghost" id="copyTx">复制逐字稿</button>
+        <button class="ghost" id="dlTx">下载逐字稿 .txt</button>
+        <button class="ghost hide" id="dlAudio">下载录音</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<section class="log hide" id="log">
+  <h1 class="serif">发言记录</h1>
+  <div class="legend"><span><i class="lg-grape"></i>口头禅次数</span><span><i class="lg-coral"></i>卡壳次数</span></div>
+  <div class="fig"><svg id="trend"></svg></div>
+  <div id="entries"></div>
+  <p class="lbl">记录只存在这台设备的浏览器里，清除浏览器数据会一起清掉。</p>
+</section>
+<footer>Airtime Created by MkdwY</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BANK={
+ '经济学名词':{q:['它是什么？用一句生活里的话讲清楚。','你的判断：它对现在的年轻人是利大于弊，还是弊大于利？','你的依据：一个数字或一件真事。'],t:['通货膨胀','加息','关税','汇率','消费降级','GDP','量化宽松','失业率','通货紧缩','最低工资','机会成本','供应链']},
+ '心理学现象':{q:['它是什么？用一句话加一个场景讲清楚。','你的判断：它是需要克服的毛病，还是有用的本能？','你的依据：你自己或别人的一个例子。'],t:['锚定效应','损失厌恶','达克效应','冒充者综合征','确认偏误','从众效应','基本归因错误','拖延','心流','习得性无助','聚光灯效应','峰终定律']},
+ 'AI概念':{q:['它是什么？用一个非技术的比方讲清楚。','你的判断：它是被高估的热词，还是真正重要的东西？','你的依据：一个产品或一次使用经历。'],t:['大语言模型','Token','上下文窗口','RAG 检索增强生成','模型幻觉','微调','模型蒸馏','AI Agent','多模态','MoE 混合专家','提示词注入','推理模型']},
+ '自媒体黑话':{q:['它是什么？用一句大白话讲清楚。','接商单或看数据时，它怎么用？举一个例子或数字。','对博主来说，它为什么重要，或者容易踩什么坑？'],t:['刊例价','报备笔记','坑位费','置换合作','二次授权','CPM','CPE','薯条投流','封面点击率','互动率','回搜率','搜索流量占比']},
+ '商业逻辑':{q:['它是什么？用一家公司讲清楚。','你的判断：它是成功的真正原因，还是事后总结出来的说法？','你的依据：一个成功或失败的例子。'],t:['护城河','飞轮效应','网络效应','双边市场','单位经济模型','LTV/CAC','订阅制','免费增值','价格歧视','渠道下沉','品牌溢价','规模效应']},
+ '金融入门':{q:['它是什么？用一句大白话讲清楚。','举一个例子：谁在用它，怎么赚钱或亏钱？','普通人碰它，最大的风险是什么？'],t:['一级市场','二级市场','期货','杠杆交易','保证金','空头交易（做空）','止损','定向增发','衍生品','垃圾债券','借壳上市','场外交易（OTC）']}
+};
+const FILL_ZH=['怎么说呢','就是说','那个','就是','然后','其实','对吧','嗯','呃','额'];
+const FILL_EN=['you know','i mean','sort of','kind of','basically','actually','literally','um','uh','like'];
+let st={cat:'经济学名词',r:3,s:1,lang:'zh-CN',setOpen:false,topic:'',qs:[],redrawn:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('airtime_prefs')||'{}'))}catch(e){}
+if(!BANK[st.cat])st.cat='经济学名词';if(![3,10].includes(st.r))st.r=3;const SDUR={1:1,3:1,10:2};st.s=SDUR[st.r]; // speaking time follows prep time; old stored stime pref is ignored
+st.s=SDUR[st.r];if(!['zh-CN','en-US'].includes(st.lang))st.lang='zh-CN';
+let log=[];try{log=JSON.parse(localStorage.getItem('airtime_log')||'[]')}catch(e){log=[]}
+const savePrefs=()=>{try{localStorage.setItem('airtime_prefs',JSON.stringify({cat:st.cat,r:st.r,lang:st.lang,setOpen:!!st.setOpen}))}catch(e){}};
+const saveLog=()=>{try{localStorage.setItem('airtime_log',JSON.stringify(log.slice(0,300)))}catch(e){}};
+
+function chips(el,items,cur,cb,fmt){el.innerHTML=items.map(v=>`<button aria-pressed="${v===cur}" data-v="${esc(v)}">${fmt?fmt(v):esc(v)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;if(cb(v)===false)return;savePrefs();[...el.children].forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+let catPicked=false;
+function setNow(n){[1,2,3].forEach(k=>{const e=$('lbl'+k);if(e)e.classList.toggle('now',k===n)})}
+function openStep2(){if(catPicked)return;catPicked=true;const f=$('step2');f.removeAttribute('inert');f.classList.add('open');setNow(2)}
+function setup(){
+ chips($('cats'),Object.keys(BANK),catPicked?st.cat:null,v=>{if(spinning)return false;st.cat=v;resetReel();openStep2()});[...$('cats').children].forEach(b=>b.style.setProperty('--c',COL[b.dataset.v]));
+ chips($('rtime'),[3,10],st.r,v=>{st.r=v;st.s=SDUR[v]},v=>`<b>${SDUR[v]} 分钟</b><span>${v} 分钟搜索</span>`);
+
+}
+function paintSetSum(){if(!$('setSum'))return;$('setSum').textContent=`准备 ${st.r} 分钟 · 讲 ${st.s} 分钟 · ${st.lang==='zh-CN'?'中文':'English'}`}
+function paintProg(n){[...$('steps').children].forEach((s,i)=>s.className=i<n-1?'done':i===n-1?'on':'');$('progFill').style.width=((n-.5)/4*100)+'%'}
+paintProg(1);
+const BASE_TITLE=document.title;let screen=1;
+function show(n){screen=n;['s1','s2','s4','s5'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));paintProg(n);if(n===1||n===4)document.title=BASE_TITLE;window.scrollTo({top:0,behavior:'smooth'})}
+// short soft chime, generated (no audio files); context is unlocked on a click before it is needed
+let fxCtx=null;function fx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;fxCtx=fxCtx||new AC();fxCtx.resume&&fxCtx.resume();return fxCtx}catch(e){return null}}
+function chime(){const c=fx();if(!c)return;try{const t=c.currentTime+.02,out=c.createGain();out.gain.value=.22;out.connect(c.destination);[[1,1,2.6],[2.76,.45,1.6],[5.4,.22,1],[8.93,.1,.6]].forEach(([r,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880*r;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}catch(e){}}
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+
+const COL={'经济学名词':'#E8833A','心理学现象':'#E2A92A','AI概念':'#4C7BD9','自媒体黑话':'#B65FC7','商业逻辑':'#3FA463','金融入门':'#179E9A'};
+function pick(){const b=BANK[st.cat];let t;do{t=b.t[Math.floor(Math.random()*b.t.length)]}while(t===st.topic&&b.t.length>1);return t}
+function paintTopic(){$('topic').textContent=st.topic;$('resCat').textContent=st.cat;$('resCat').style.color=COL[st.cat];$('qs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('')}
+const LH=80;let items=[],pos=0,speed=1.8,running=false,stopping=null,raf=0,spinning=false;
+function buildStrip(){const t=BANK[st.cat].t;const sh=[...t].sort(()=>Math.random()-.5);items=[];items=['','话题会停在这里'];for(let i=0;i<8;i++)items.push(...sh);$('reel').classList.remove('done');$('reel').classList.add('idle');$('strip').innerHTML=items.map((x,i)=>`<div${i===1?' class="ph"':''}>${esc(x)}</div>`).join('');pos=0}
+function frame(){const max=(items.length-6)*LH;
+ if(stopping){const k=Math.min(1,(performance.now()-stopping.t0)/stopping.d);const e=1-Math.pow(1-k,3);pos=stopping.from+(stopping.to-stopping.from)*e;if(k>=1){const s=stopping;stopping=null;running=false;s.done()}}
+ else if(running){pos+=speed*(LH/20);if(pos>max/2)pos-=BANK[st.cat].t.length*LH*3}
+ $('strip').style.transform=`translateY(${-pos}px)`;if(running||stopping)raf=requestAnimationFrame(frame)}
+function resetReel(){cancelAnimationFrame(raf);running=false;stopping=null;buildStrip();$('strip').style.transform='none';$('result').classList.add('hide');$('result').classList.remove('dim');if(typeof setNow==='function')setNow(catPicked?2:1);$('drawWrap').classList.remove('hide');$('draw').disabled=false}
+function setBusy(on){spinning=on;$('draw').disabled=on;[...$('cats').children].forEach(b=>b.disabled=on&&b.getAttribute('aria-pressed')!=='true')}
+function roll(){$('reel').classList.remove('idle','done');cancelAnimationFrame(raf);running=true;stopping=null;[...$('strip').children].forEach(d=>d.classList.remove('hit'));raf=requestAnimationFrame(frame)}
+// one entry point for draw / redraw / today: blocks re-entry for the whole roll
+function startDraw(isRedraw,force,delay){if(spinning)return;setBusy(true);$('result').classList.toggle('dim',!$('result').classList.contains('hide'));roll();setTimeout(()=>stopOn(isRedraw,force),delay||500)}
+function stopOn(isRedraw,force){if(!running)roll();
+ const cur=Math.round(pos/LH);let idx=cur+6+Math.floor(Math.random()*BANK[st.cat].t.length);if(force){idx=cur+6;while(items[idx+1]!==force&&idx<items.length-3)idx++}else if(items[idx+1]===st.topic)idx++;
+ stopping={t0:performance.now(),d:1400,from:pos,to:(idx)*LH,done:()=>{const hit=$('strip').children[idx+1];hit&&hit.classList.add('hit');$('reel').classList.add('idle','done');st.topic=items[idx+1];st.redrawn=!!isRedraw;paintTopic();setTimeout(()=>{$('result').classList.remove('hide','dim');setNow(3);$('drawWrap').classList.add('hide');$('redraw').classList.toggle('hide',!!isRedraw);setBusy(false);$('result').scrollIntoView({behavior:'smooth',block:'nearest'})},300)}}}
+$('draw').onclick=()=>startDraw(false);
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+$('redraw').onclick=()=>{if(!st.redrawn)startDraw(true,null,700)};
+buildStrip();
+let tick=null,endAt=0,remain=0,paused=false,onTick=null;
+function clock(ms,el,done){clearInterval(tick);endAt=Date.now()+ms;paused=false;const step=()=>{const left=endAt-Date.now();el.textContent=fmt(left);el.classList.toggle('low',left<=15000);onTick&&onTick(left,ms);if(left<=0){clearInterval(tick);done()}};step();tick=setInterval(step,200)}
+let prepOn=false,autoPaused=false;
+const prepTitle=left=>{document.title=`${fmt(left)} · 准备 · Airtime`};
+$('toPrep').onclick=()=>{fx();prepOn=true;autoPaused=false;$('pause').classList.remove('hide');$('toCall').textContent='准备好了，开口 →';$('prepTopic').textContent=st.topic;$('prepQsBox').open=false;$('prepQs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('');show(2);$('pause').textContent='暂停';onTick=prepTitle;clock(st.r*60000,$('rclock'),timeUp)};
+function pausePrep(){if(paused||!prepOn)return;remain=endAt-Date.now();clearInterval(tick);paused=true;$('pause').textContent='继续';document.title=`已暂停 ${fmt(remain)} · 准备 · Airtime`}
+function resumePrep(){if(!paused||!prepOn)return;onTick=prepTitle;clock(remain,$('rclock'),timeUp);$('pause').textContent='暂停'}
+$('pause').onclick=()=>paused?resumePrep():pausePrep();
+$('toCall').onclick=()=>{prepOn=false;paused=false;startSpeak()};
+$('giveUp').onclick=()=>{clearInterval(tick);prepOn=false;paused=false;onTick=null;st.topic='';st.redrawn=false;resetReel();show(1)};
+function timeUp(){prepOn=false;onTick=null;$('rclock').textContent='时间到';$('rclock').classList.add('low');$('toCall').textContent='时间到，开口 →';$('pause').classList.add('hide');document.title='⏰ 时间到 · 开口';chime()}
+
+// speech + recording
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,phase='idle',sess=0,micP=null,micState='',hoTimer=null,finalTx='',interim='',lastVoice=0,pauses=0,pendPause=false,speakStart=0;
+let mr=null,chunks=[],audioBlob=null,audioExt='webm',stream=null;
+let vadOn=false,actx=null,vadTimer=null,noise=0.01,voiceMs=0,silenceStart=0,heardOnce=false;
+// pause counting from transcript timing, only used when the VAD (audio level) is unavailable
+function heard(){const now=Date.now();if(!vadOn&&lastVoice&&now-lastVoice>=3000){pauses++;pendPause=true}lastVoice=now}
+function liveMsg(t,cls){const l=$('live');l.textContent=t;l.classList.remove('idle','err','scrolled');cls&&l.classList.add(cls)}
+function paintLive(){const l=$('live');l.classList.remove('idle','err');l.textContent=(finalTx+interim)||'…';l.scrollTop=l.scrollHeight;l.classList.toggle('scrolled',l.scrollTop>0)}
+let srErr='';
+function startSR(){if(!SR){liveMsg('这个浏览器不支持实时转写（建议用 Chrome 或 Edge）。录音照常进行。','err');return false}srErr='';const me=new SR();rec=me;rec.lang=st.lang;rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{if(rec!==me||!listening)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];const t=r[0].transcript;if(r.isFinal){if(t.trim()){heard();finalTx+=(pendPause?' [停] ':'')+t+(st.lang==='en-US'?' ':'');pendPause=false}}else it+=t}interim=it;if(it.trim())heard();paintLive()};
+ rec.onend=()=>{if(rec!==me)return;if(listening){try{me.start()}catch(e){}}};
+ rec.onerror=e=>{const m={'not-allowed':location.protocol==='file:'?'转写用不了：直接双击打开的本地文件，Chrome 不允许语音转写。要用网址打开（比如 GitHub Pages）。':'转写用不了：麦克风权限被拒绝了。点地址栏左边的图标，允许麦克风。','service-not-allowed':'转写用不了：这个浏览器不提供语音识别服务。','network':'转写用不了：连不上浏览器的语音识别服务，检查一下网络。','audio-capture':'转写用不了：没有找到麦克风。','language-not-supported':'转写用不了：浏览器不支持这个语言。'};
+ if(rec!==me||e.error==='no-speech'||e.error==='aborted')return;listening=false;srErr=m[e.error]||('转写出错了：'+e.error);liveMsg(srErr+(finalTx?'\n\n已转写：'+finalTx:''),'err');manualMode('讲完后在这里打字，或粘贴手机转写。录音和卡壳统计照常进行。')};
+ try{rec.start();listening=true;return true}catch(e){return false}}
+// recording indicator = microphone state (independent of transcription)
+function setRec(on,text){$('recPill').classList.toggle('on',on);$('recState').textContent=text;if(!on)level(0)}
+const BARS=[.55,.8,1,.8,.55];
+function level(v){[...$('meter').children].forEach((b,i)=>b.style.transform=`scaleY(${(.15+.85*Math.min(1,v)*BARS[i]).toFixed(2)})`)}
+const SWAP='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h9.5M10 2.5 12.5 5 10 7.5M13 11H3.5M6 8.5 3.5 11 6 13.5"/></svg>';
+function paintLang(){$('langBtn').innerHTML=`转写：${st.lang==='zh-CN'?'中文':'English'}${SWAP}`}
+$('langBtn').onclick=()=>{st.lang=st.lang==='zh-CN'?'en-US':'zh-CN';savePrefs();paintLang();setup();if(listening&&rec){const old=rec;rec=null;try{old.abort()}catch(e){}if(interim.trim()){finalTx+=interim;interim=''}startSR()}};
+function manualMode(t){$('manual').classList.remove('hide');if(t)$('manual').placeholder=t}
+function startVad(s){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();actx.resume&&actx.resume();const src=actx.createMediaStreamSource(s);const an=actx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);noise=0.01;voiceMs=0;silenceStart=0;heardOnce=false;vadOn=true;
+ vadTimer=setInterval(()=>{an.getFloatTimeDomainData(buf);let s2=0;for(let i=0;i<buf.length;i++)s2+=buf[i]*buf[i];const rms=Math.sqrt(s2/buf.length);const now=Date.now();
+  if(rms<noise*2)noise=noise*0.95+rms*0.05;const thr=Math.max(0.012,noise*3);
+  level(Math.max(0,rms-noise)/(thr*4));
+  if(rms>thr){voiceMs+=50;if(voiceMs>=150){if(heardOnce&&silenceStart&&now-silenceStart>=3000){pauses++;pendPause=true}silenceStart=0;heardOnce=true}}
+  else{voiceMs=0;if(heardOnce&&!silenceStart)silenceStart=now}},50)}catch(e){vadOn=false}}
+function stopVad(){clearInterval(vadTimer);vadTimer=null;vadOn=false;try{actx&&actx.close()}catch(e){}actx=null}
+// mic is requested during the 3-2-1 handover; recording starts only when the round goes live
+function getMic(my){micState='pending';if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micState='fail';return Promise.resolve(null)}
+ return navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{if(my!==sess){s.getTracks().forEach(t=>t.stop());return null}micState='ok';return s}).catch(()=>{if(my===sess)micState='fail';return null})}
+function startRecorder(s,my){try{const type=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'';audioExt=type.includes('mp4')?'m4a':'webm';const c=[];chunks=c;const m=new MediaRecorder(s,type?{mimeType:type}:undefined);mr=m;m.ondataavailable=e=>e.data.size&&c.push(e.data);m.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(my!==sess)return;audioBlob=new Blob(c,{type:m.mimeType});$('dlAudio').classList.remove('hide')};m.start()}catch(e){mr=null}}
+// stop everything belonging to the current round without logging (restart)
+function stopRound(){clearInterval(hoTimer);hoTimer=null;clearInterval(tick);onTick=null;stopVad();listening=false;try{rec&&rec.abort()}catch(e){}rec=null;try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+
+function startSpeak(){
+ // a fresh round: invalidate the previous one first, then hand over with 3-2-1
+ sess++;if(phase!=='idle')stopRound();else{clearInterval(tick);onTick=null}
+ const my=sess;phase='countdown';mr=null;audioBlob=null;stream=null;
+ finalTx='';interim='';pauses=0;pendPause=false;lastVoice=0;
+ liveMsg('开始讲吧，转写会出现在这里。','idle');$('manual').value='';$('manual').classList.add('hide');$('dlAudio').classList.add('hide');$('msg').textContent='';
+ st.s=SDUR[st.r];$('spQsBox').open=matchMedia('(min-width:600px)').matches;$('spTopic').textContent=st.topic;$('spCat').textContent=st.cat;$('spQs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('');paintLang();
+ $('sclock').textContent=fmt(st.s*60000);$('sclock').classList.remove('low');setRec(false,'马上开始');$('endSpeak').disabled=true;
+ $('tabLog').disabled=true;$('tabLog').title='讲完再看记录';document.title='准备开口 · Airtime';
+ show(3);
+ micP=getMic(my);
+ const ho=$('handover'),num=$('hoNum');ho.classList.remove('hide','out');$('hoMsg').textContent='深呼吸，准备开口';
+ let n=3;const paint=()=>{num.classList.remove('tick','wait');void num.offsetWidth;num.textContent=n;num.classList.add('tick')};paint();
+ hoTimer=setInterval(()=>{if(my!==sess)return clearInterval(hoTimer);n--;if(n>0)paint();else{clearInterval(hoTimer);hoTimer=null;goLive(my)}},1000);
+}
+async function goLive(my){
+ if(micState==='pending'){$('hoNum').classList.add('wait');$('hoMsg').textContent='等待麦克风…'}
+ const s=await micP;if(my!==sess||phase!=='countdown')return;
+ $('handover').classList.add('out');setTimeout(()=>{if(my===sess)$('handover').classList.add('hide')},360);
+ phase='live';speakStart=Date.now();$('endSpeak').disabled=false;
+ if(s){stream=s;startVad(s);startRecorder(s,my);setRec(true,'录音中')}else setRec(false,'没拿到麦克风，只转写');
+ if(!startSR())manualMode();
+ onTick=left=>{document.title=`${fmt(left)} · 开口中 · Airtime`};
+ clock(st.s*60000,$('sclock'),()=>{chime();endSpeak()});
+}
+$('restart').onclick=()=>startSpeak();
+$('endSpeak').onclick=endSpeak;
+let cur=null;
+function endSpeak(){
+ if(phase!=='live')return;phase='idle';
+ stopVad();
+ clearInterval(tick);onTick=null;listening=false;try{rec&&rec.stop()}catch(e){}setRec(false,'已结束');
+ try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}stream=null;
+ $('tabLog').disabled=false;$('tabLog').removeAttribute('title');
+ if(interim.trim()){finalTx+=interim;interim=''}
+ const used=Math.min(st.s*60,(Date.now()-speakStart)/1000);
+ cur={id:'r'+Date.now(),ts:Date.now(),cat:st.cat,topic:st.topic,r:st.r,s:st.s,lang:st.lang,used:Math.round(used),tx:(finalTx.trim()||$('manual').value.trim()),pauses};
+ log.unshift(cur);analyse();saveLog();show(4);$('msg').textContent='';$('promptBox').open=false;$('editBox').open=false;
+}
+function fillers(){return cur.lang==='en-US'?FILL_EN:FILL_ZH}
+function fillRe(){return new RegExp('('+[...fillers()].sort((a,b)=>b.length-a.length).map(f=>cur.lang==='en-US'?'\\b'+f+'\\b':f).join('|')+')','gi')}
+const dur=sec=>sec>=60?`${Math.floor(sec/60)} 分 ${String(sec%60).padStart(2,'0')} 秒`:`${sec} 秒`;
+function delta(){const i=log.findIndex(x=>x.id===cur.id);const prev=log[i+1];if(!prev||!cur.tx||!prev.tx||prev.fillers==null)return null;
+ const parts=[];const df=prev.fillers-cur.fillers,dp=prev.pauses-cur.pauses;
+ if(df>0)parts.push(`少 ${df} 个口头禅`);else if(df<0)parts.push(`多 ${-df} 个口头禅`);
+ if(dp>0)parts.push(`少卡壳 ${dp} 次`);else if(dp<0)parts.push(`多卡壳 ${-dp} 次`);
+ if(!parts.length)return{t:'和上一轮持平',up:false};return{t:'比上一轮'+parts.join('，'),up:df<0||(df===0&&dp<0)}}
+function analyse(){
+ const t=cur.tx;const m=t.match(fillRe());cur.fillers=m?m.length:0;
+ $('dbTitle').textContent=`你讲了 ${dur(cur.used)}`;
+ $('dbSub').innerHTML=t?`<span class="nw">口头禅 ${cur.fillers} 次</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`:`<span class="nw">还没有逐字稿</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`;
+ const d=delta();$('dbDelta').classList.toggle('hide',!d);if(d){$('dbDelta').textContent=d.t;$('dbDelta').classList.toggle('up',d.up)}
+ $('dbCat').textContent=cur.cat;$('dbTopic').textContent=cur.topic;
+ $('tx').innerHTML=esc(t).replace(fillRe(),'<mark>$1</mark>').replace(/\[停\]/g,'<span class="ps">[停]</span>');
+ $('txEdit').value=t;$('promptView').textContent=prompt();
+ // empty transcript: hide the transcript section, ask for it inside the coach area, lock the AI buttons
+ $('txSec').classList.toggle('hide',!t);$('coachEmpty').classList.toggle('hide',!!t);$('coachHint').classList.toggle('hide',!t);
+ if(!t)$('fillTx').value='';gateAI();
+}
+function gateAI(){const ok=!!(cur.tx||$('fillTx').value.trim());$('aigrid').querySelectorAll('button').forEach(b=>b.disabled=!ok);$('copyPrompt').disabled=!ok}
+function commitTx(v){cur.tx=v.trim();analyse();const i=log.findIndex(x=>x.id===cur.id);if(i>=0)log[i]=cur;saveLog()}
+$('reTx').onclick=()=>commitTx($('txEdit').value);
+$('fillTx').oninput=gateAI;
+$('fillSave').onclick=()=>{if($('fillTx').value.trim())commitTx($('fillTx').value)};
+
+function prompt(){
+ const tx=cur.tx||'（无）';
+ if(cur.lang==='en-US')return `I'm practicing thinking and speaking on my feet. I drew a random topic, researched it on my own for ${cur.r} minutes (no AI summaries), then closed my notes and explained my understanding out loud in ${cur.s} minute(s). Below is my transcript. It comes from speech-to-text, so ignore homophone errors. "[停]" marks a pause of 3+ seconds.
+
+Topic: ${cur.topic}
+Transcript: ${tx}
+
+The point of this practice is to form and state my OWN judgment, not to recite facts. Act as my coach. Judge how I think and how I say it. Do not re-explain the topic, and do not give me your opinion on the topic. Keep your whole answer under 200 words, in exactly this format:
+
+1. One-line verdict: the defining trait of this round.
+2. Scores (1–5 each): Clear judgment / Judgment stated first / Evidence & examples / Accurate understanding / Concise & fluent.
+3. My judgment: state the judgment I actually made in one sentence. If I only described the topic and never took a stance, say so plainly.
+4. The one fix: quote my words, then a rewrite I could actually say out loud.
+5. A sharper version of my judgment: the same position, said as a bolder, more specific first sentence, under 25 words.
+6. Next round, practice just one thing: one concrete action.
+
+If I made a clear factual error, point out one in a final sentence; otherwise skip it.`;
+ return `我在做一个思维和表达敏捷度的练习：随机抽到一个话题，自己查了 ${cur.r} 分钟资料（没用 AI 总结），然后合上资料，用 ${cur.s} 分钟口头讲出我的理解。下面是我讲话的逐字稿，来自语音转写，可能有同音错字，请不要因此扣分。「[停]」表示停顿了 3 秒以上。
+
+话题：${cur.topic}
+逐字稿：${tx}
+
+这个练习的重点是形成并说出我自己的判断，不是复述知识。请你当我的教练，只评价我怎么想、怎么说；不要替我把这个知识重新讲一遍，也不要给出你自己对这个话题的观点。总长度控制在 300 字以内，严格按下面的格式：
+
+1. 一句话总评：我这一轮最大的特点是什么。
+2. 打分（各 1–5 分）：判断鲜明 / 判断先行 / 依据和例子 / 理解准确 / 简洁流畅。
+3. 我的判断：用一句话说出我这一轮实际表达的判断。如果我只是在介绍这个话题、没有表态，请直接指出来。
+4. 最该改的一处：引用我的原话，再给出改写后的说法，要口语化、能直接说出口。
+5. 更鲜明的判断：保持我的立场，把它改写成一句更明确、更有锋芒的开场，不超过 30 字。
+6. 下一轮只练一件事：一个具体动作，比如"第一句就说判断"。
+
+如果我讲的内容有明显的事实错误，在最后用一句话指出一处；没有就不用提。`;
+}
+function toast(t){const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
+// synchronous copy inside the click (works before a new tab steals focus); async API as backup
+function copyNow(text){let ok=false;const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>{});ok=true}return ok}
+function copy(text,okMsg){if(copyNow(text))toast(okMsg);else{toast('浏览器不让自动复制：请在「看看提示词」里手动全选复制。');$('promptBox').open=true}}
+$('copyTx').onclick=()=>copy(cur.tx,'逐字稿已复制');
+const pendingFill=()=>{if(!cur.tx&&$('fillTx').value.trim())commitTx($('fillTx').value)};
+$('copyPrompt').onclick=()=>{pendingFill();if(cur.tx)copy(prompt(),'提示词已复制，粘贴到任意 AI 就行')};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const stamp=()=>{const d=new Date(cur.ts);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
+$('dlTx').onclick=()=>download(new Blob([`话题：${cur.topic}\n题库：${cur.cat}\n查资料 ${cur.r} 分钟 · 开口 ${cur.s} 分钟\n口头禅 ${cur.fillers} 次 · 卡壳 ${cur.pauses} 次\n\n${cur.tx}\n`],{type:'text/plain;charset=utf-8'}),`airtime-${stamp()}.txt`);
+$('dlAudio').onclick=()=>audioBlob&&download(audioBlob,`airtime-${stamp()}.${audioExt}`);
+const AIS=[
+ {k:'gpt',name:'ChatGPT',dom:'chatgpt.com',fb:'C',url:p=>'https://chatgpt.com/?q='+encodeURIComponent(p),fill:true},
+ {k:'claude',name:'Claude',dom:'claude.ai',fb:'C',url:p=>'https://claude.ai/new?q='+encodeURIComponent(p),fill:true},
+ {k:'deepseek',name:'DeepSeek',dom:'deepseek.com',fb:'D',url:()=>'https://chat.deepseek.com/'},
+ {k:'doubao',name:'豆包',dom:'doubao.com',fb:'豆',url:()=>'https://www.doubao.com/chat/'},
+ {k:'qwen',name:'通义千问',dom:'tongyi.com',fb:'通',url:()=>'https://www.tongyi.com/qianwen/'}];
+$('aigrid').innerHTML=AIS.map(a=>`<button class="aibtn" data-ai="${a.k}"><span class="ailogo"><img src="https://www.google.com/s2/favicons?domain=${a.dom}&sz=64" alt="" width="30" height="30" loading="lazy"><b>${esc(a.fb)}</b></span><span>${esc(a.name)}</span></button>`).join('');
+$('aigrid').querySelectorAll('img').forEach(img=>{const fb=()=>{img.parentNode&&img.parentNode.classList.add('fb');img.remove()};img.addEventListener('error',fb);if(img.complete&&!img.naturalWidth)fb()});
+$('aigrid').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b||b.disabled)return;pendingFill();if(!cur.tx)return;const a=AIS.find(x=>x.k===b.dataset.ai);const p=prompt();
+ copy(p,a.fill?`提示词已复制，${a.name} 会自动填好；没填上就直接粘贴`:'提示词已复制，打开后直接粘贴发送');
+ window.open(a.url(p),'_blank','noopener')};
+$('again').onclick=()=>startSpeak();
+$('newCase').onclick=()=>{clearInterval(tick);st.topic='';st.redrawn=false;setup();resetReel();show(1)};
+
+// log
+function paintLog(){
+ $('entries').innerHTML=log.length?log.map(r=>{const d=new Date(r.ts);return `<details class="entry"><summary><b>${esc(r.topic)}</b><span class="meta">${d.getMonth()+1}/${d.getDate()} · 口头禅 ${r.fillers??'–'} · 卡壳 ${r.pauses}</span></summary><div class="lbl" style="margin-top:8px">${esc(r.cat)} · 查 ${r.r} 分钟 · 讲 ${r.s} 分钟</div><pre>${esc(r.tx||'（无逐字稿）')}</pre><button class="ghost sm" data-del="${esc(r.id)}">删除这条</button></details>`}).join(''):'<p class="lbl">还没有记录。去「练习」抽一题吧。</p>';
+ draw();
+}
+$('entries').onclick=e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;log=log.filter(r=>r.id!==id);saveLog();paintLog()};
+const svg=$('trend');
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=[...log].reverse().slice(-20);
+ if(L.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="#5B6080">练两轮以上，这里会出现趋势线</text>`;return}
+ const p=28,x=i=>p+i*(W-2*p)/(L.length-1);
+ const line=(k,c)=>{const v=L.map(r=>r[k]).filter(n=>n!=null);if(!v.length)return'';const mx=Math.max(1,...v);const pts=L.map((r,i)=>r[k]==null?null:[x(i),H-p-(r[k]/mx)*(H-2*p)]).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')};
+ svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="#F0E3E5" stroke-width="2"/>`+line('fillers','#C41E3A')+line('pauses','#FF8577')+(W>480?`<text x="${p}" y="${H-8}" font-size="12" fill="#5B6080">更早</text><text x="${W-p}" y="${H-8}" font-size="12" text-anchor="end" fill="#5B6080">最近</text>`:'')}
+new ResizeObserver(draw).observe(svg);
+// leaving prep for the log pauses the clock and coming back resumes it; while speaking the tab is locked
+$('tabPlay').onclick=()=>{$('play').classList.remove('hide');$('log').classList.add('hide');$('tabPlay').setAttribute('aria-pressed',true);$('tabLog').setAttribute('aria-pressed',false);if(screen===2&&autoPaused){autoPaused=false;resumePrep()}else if(screen!==2)document.title=BASE_TITLE};
+$('tabLog').onclick=()=>{if(phase!=='idle')return;if(screen===2&&prepOn&&!paused){autoPaused=true;pausePrep()}$('play').classList.add('hide');$('log').classList.remove('hide');$('tabLog').setAttribute('aria-pressed',true);$('tabPlay').setAttribute('aria-pressed',false);if(screen!==2)document.title='发言记录 · Airtime';paintLog()};
+setup();
+}
+</script>
+</body>
+</html>
