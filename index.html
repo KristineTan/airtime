@@ -388,7 +388,7 @@ button,summary,a{touch-action:manipulation}
 
 <script>
 window.addEventListener('error',e=>{try{const msg=String(e.message||'');if(!msg||/ResizeObserver|Script error/i.test(msg))return;let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.className='errbar';b.title='点一下关闭 · tap to close';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent='页面出错了，请截图发给作者 · Something went wrong, please send a screenshot: '+msg+(e.lineno?' (line '+e.lineno+')':'')}catch(x){}});
-{
+(function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BANK={
@@ -721,7 +721,7 @@ $('uiLang').onclick=()=>{if(phase!=='idle')return;UI=UI==='en'?'zh':'en';try{loc
  if(screen===4&&cur)analyse();if(!$('log').classList.contains('hide'))paintLog();if(screen===1||screen===4)document.title=baseTitle()};
 applyUI();document.title=baseTitle();
 setup();
-}
+})();
 </script>
 </body>
 </html>
