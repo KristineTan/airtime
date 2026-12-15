@@ -104,8 +104,8 @@ main,.log{max-width:1000px;margin:auto;padding:24px max(5vw,16px) 56px}
 .seg button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;font-family:var(--body);font-size:14px;font-weight:500;background:#fff;color:var(--ink);border:2px solid var(--hairline);box-shadow:0 3px 0 var(--hairline);transition:transform .12s var(--ease),border-color .12s,box-shadow .12s,background .12s}
 .seg button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .seg button:hover:not([aria-pressed=true]):not(:disabled){border-color:var(--c);transform:translateY(-1px)}
-.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,#fff);border-color:var(--c);color:var(--ink);font-weight:700;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 55%,#fff)}
-.seg button[aria-pressed=true]::before{width:18px;height:18px;background:var(--ico-chk-w) center/12px no-repeat,color-mix(in srgb,var(--c) 85%,#1E2140)}
+.seg button[aria-pressed=true]{background:#fff;background:var(--ct,#fff);border-color:var(--c);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--cs,var(--c))}
+.seg button[aria-pressed=true]::before{width:18px;height:18px;background:var(--ico-chk-w) center/12px no-repeat,var(--cd,var(--c))}
 .seg button:disabled{opacity:.4;cursor:default}
 .reel{position:relative;flex:none;width:100%;height:80px;overflow:hidden;margin:6px 0 20px;border:2px dashed #EFB8C2;border-radius:20px;background:var(--grape-tint);transition:border-color .2s,background .2s}
 .strip{position:absolute;left:0;right:0;top:-80px;will-change:transform}
@@ -260,6 +260,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 
 .fold{width:100%;display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s var(--ease),opacity .35s var(--ease)}
 .fold.open{grid-template-rows:1fr;opacity:1}
+.fold:not(.open) .foldIn{visibility:hidden}
+button,summary,a{touch-action:manipulation}
+.errbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#2B1A1E;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5}
 .foldIn{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;width:100%}
 @media (prefers-reduced-motion:reduce){.fold{transition:none}}
 
@@ -384,6 +387,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 <footer>Airtime Created by MkdwY</footer>
 
 <script>
+window.addEventListener('error',e=>{try{let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.className='errbar';document.body.appendChild(b)}b.textContent='页面出错了，请截图发给作者 · Something went wrong, please send a screenshot: '+(e.message||e.error||'')+(e.lineno?' (line '+e.lineno+')':'')}catch(x){}});
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -420,7 +424,7 @@ const BANK={
      en:['Primary market','Secondary market','Futures','Leveraged trading','Margin','Short selling','Stop-loss order','Private placement','Derivatives','Junk bonds','Reverse merger','Over-the-counter (OTC) trading']}}
 };
 const OLDCAT={'经济学名词':'econ','经济名词':'econ','心理学现象':'psych','AI概念':'ai','AI 名词':'ai','自媒体黑话':'creator','商业逻辑':'biz','金融入门':'finance'};
-const COL=Object.fromEntries(Object.entries(BANK).map(([k,v])=>[k,v.col]));
+const COL={};Object.keys(BANK).forEach(k=>{COL[k]=BANK[k].col});
 let UI='zh';try{UI=localStorage.getItem('airtime_ui')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
 if(UI!=='en')UI='zh';
 const L=(zh,en)=>UI==='en'?en:zh;
@@ -479,7 +483,7 @@ let catPicked=false;
 function setNow(n){[1,2,3].forEach(k=>{const e=$('lbl'+k);if(e)e.classList.toggle('now',k===n)})}
 function openStep2(){if(catPicked)return;catPicked=true;const f=$('step2');f.removeAttribute('inert');f.classList.add('open');setNow(2)}
 function setup(){
- chips($('cats'),Object.keys(BANK),catPicked?st.cat:null,v=>{if(spinning)return false;st.cat=v;resetReel();openStep2()},v=>esc(catName(v)));[...$('cats').children].forEach(b=>b.style.setProperty('--c',COL[b.dataset.v]));
+ chips($('cats'),Object.keys(BANK),catPicked?st.cat:null,v=>{if(spinning)return false;st.cat=v;resetReel();openStep2()},v=>esc(catName(v)));[...$('cats').children].forEach(b=>{const c=COL[b.dataset.v];b.style.setProperty('--c',c);b.style.setProperty('--ct',c+'24');b.style.setProperty('--cs',c+'8C');b.style.setProperty('--cd',c)});
  chips($('rtime'),[3,10],st.r,v=>{st.r=v;st.s=SDUR[v]},v=>`<b>${SDUR[v]} ${L('分钟','min')}</b><span>${v} ${L('分钟搜索','min research')}</span>`);
 
 }
@@ -490,7 +494,7 @@ const baseTitle=()=>L('Airtime 表达训练工具','Airtime · Speaking practice
 function show(n){screen=n;['s1','s2','s4','s5'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));paintProg(n);if(n===1||n===4)document.title=baseTitle();window.scrollTo({top:0,behavior:'smooth'})}
 // short soft chime, generated (no audio files); context is unlocked on a click before it is needed
 let fxCtx=null;function fx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;fxCtx=fxCtx||new AC();fxCtx.resume&&fxCtx.resume();return fxCtx}catch(e){return null}}
-function chime(){const c=fx();if(!c)return;try{const t=c.currentTime+.02,out=c.createGain();out.gain.value=.22;out.connect(c.destination);[[1,1,2.6],[2.76,.45,1.6],[5.4,.22,1],[8.93,.1,.6]].forEach(([r,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880*r;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}catch(e){}}
+function chime(){const c=fx();if(!c)return;try{const t=c.currentTime+.02,out=c.createGain();out.gain.value=.22;out.connect(c.destination);[[1,1,2.6],[2.76,.45,1.6],[5.4,.22,1],[8.93,.1,.6]].forEach(P=>{const r=P[0],a=P[1],d=P[2];const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880*r;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}catch(e){}}
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
 function pick(){const b=TOP(st.cat);let t;do{t=b[Math.floor(Math.random()*b.length)]}while(t===st.topic&&b.length>1);return t}
