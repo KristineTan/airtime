@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Airtime 表达训练工具</title>
-<meta name="description" content="随机抽题、限时自己查资料、开口把它讲清楚，再用逐字稿和 AI 复盘。">
+<meta name="description" content="随机抽题、限时自己查资料、开口把它讲清楚，再用逐字稿和 AI 复盘。Draw a random topic, research it yourself, explain it out loud, then review with a transcript and AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Playfair+Display:wght@900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -269,54 +269,57 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 .modes button span{font-size:14px;color:var(--muted);font-weight:500}
 .modes button[aria-pressed=true] span{color:inherit}
 @media (max-width:420px){.modes{grid-template-columns:1fr}}
+.uiLang{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--hairline);background:var(--surface);color:var(--grape-dk);font-family:var(--display);font-weight:900;font-size:14px;cursor:pointer;box-shadow:none}
+.uiLang:hover:not(:disabled){border-color:var(--grape-dk)}
+.uiLang:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
 <header><div class="hd">
-  <div class="logo serif">Airtime<small>表达训练工具</small></div>
-  <nav><button id="tabPlay" aria-pressed="true">练习</button><button id="tabLog" aria-pressed="false">发言记录</button></nav>
+  <div class="logo serif">Airtime<small data-i="sub">表达训练工具</small></div>
+  <nav><button id="tabPlay" aria-pressed="true" data-i="tabPlay">练习</button><button id="tabLog" aria-pressed="false" data-i="tabLog">发言记录</button></nav><button class="uiLang" id="uiLang">EN</button>
 </div></header>
 
 <main id="play">
-  <div class="prog" id="prog" aria-label="进度"><div class="track"><i id="progFill"></i></div><ol id="steps"><li>抽题</li><li>搜索</li><li>表达</li><li>复盘</li></ol></div>
+  <div class="prog" id="prog" aria-label="进度" data-iar="ariaProg"><div class="track"><i id="progFill"></i></div><ol id="steps"><li data-i="st1">抽题</li><li data-i="st2">搜索</li><li data-i="st3">表达</li><li data-i="st4">复盘</li></ol></div>
 
   <!-- 1 case -->
   <section id="s1" class="stage1">
 
     <!-- tier 2: the one focus -->
     <div class="focus">
-      <h1 class="serif s1h">抽到哪个，就讲哪个</h1>
-      <p class="stepLbl now" id="lbl1"><i>1</i>选一个类别</p>
-      <div class="seg cats" id="cats" role="group" aria-label="题库"></div>
+      <h1 class="serif s1h" data-i="h1">抽到哪个，就讲哪个</h1>
+      <p class="stepLbl now" id="lbl1"><i>1</i><span data-i="l1">选一个类别</span></p>
+      <div class="seg cats" id="cats" role="group" aria-label="题库" data-iar="ariaCats"></div>
       <div class="fold" id="step2" inert><div class="foldIn">
-      <p class="stepLbl" id="lbl2"><i>2</i>抽一个话题，并在你的笔记本上记下相关问题</p>
+      <p class="stepLbl" id="lbl2"><i>2</i><span data-i="l2">抽一个话题，并在你的笔记本上记下相关问题</span></p>
       <div class="reel" id="reel" aria-live="polite"><div class="strip" id="strip"></div></div>
-      <div class="center drawWrap" id="drawWrap"><button class="wine big" id="draw">抽一个</button></div>
+      <div class="center drawWrap" id="drawWrap"><button class="wine big" id="draw" data-i="draw">抽一个</button></div>
       </div></div>
       <div class="result hide" id="result">
         <p class="resHead hide"><span id="resCat"></span> · 围绕「<b id="topic"></b>」想清楚三件事</p>
         <ol class="qs" id="qs"></ol>
-        <p class="stepLbl" id="lbl3"><i>3</i>选一个表达时长</p>
+        <p class="stepLbl" id="lbl3"><i>3</i><span data-i="l3">选一个表达时长</span></p>
         <div class="chips modes" id="rtime"></div>
         <div class="resBtns">
-          <button class="wine" id="toPrep">开始准备 →</button>
-          <button class="link" id="redraw">再抽一次（仅一次）</button>
+          <button class="wine" id="toPrep" data-i="toPrep">开始准备 →</button>
+          <button class="link" id="redraw" data-i="redraw">再抽一次（仅一次）</button>
         </div>
       </div>
     </div>
 
     <!-- tier 3: settings, collapsed -->
-        <p class="s1privacy">只录音、不录像，录音只存在你自己的设备上</p>
+        <p class="s1privacy" data-i="priv1">只录音、不录像，录音只存在你自己的设备上</p>
   </section>
 
   <!-- 2 prep -->
   <section id="s2" class="paper prep hide">
     <h1 class="serif prepTopic" id="prepTopic"></h1>
     <div class="clock num" id="rclock">10:00</div>
-    <p class="prepRule"><svg class="noai" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>只用搜索引擎，<b>不要用 AI</b></span></p>
-    <details class="prepQs" id="prepQsBox"><summary class="qlbl">点击回看要回答的问题</summary><ol id="prepQs"></ol></details>
+    <p class="prepRule"><svg class="noai" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span data-ih="rule">只用搜索引擎，<b>不要用 AI</b></span></p>
+    <details class="prepQs" id="prepQsBox"><summary class="qlbl" data-i="qsum">点击回看要回答的问题</summary><ol id="prepQs"></ol></details>
     <div class="row prepBtns"><button class="wine big" id="toCall">准备好了，开口 →</button><button class="ghost" id="pause">暂停</button></div>
-    <p class="quit"><button class="link" id="giveUp">放弃这题</button></p>
+    <p class="quit"><button class="link" id="giveUp" data-i="giveUp">放弃这题</button></p>
   </section>
 
   <!-- 4 speak -->
@@ -324,12 +327,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
     <div class="spBar"><span class="lbl" id="spCat"></span><button class="langbtn" id="langBtn"></button></div>
     <h1 class="serif spTopic" id="spTopic"></h1>
     <div class="spStatus"><span class="recpill" id="recPill"><span class="dot" id="dot"></span><span id="recState">准备</span><span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><span class="clock num" id="sclock">1:00</span></div>
-    <details class="spQs" id="spQsBox" open><summary>要回答的问题</summary><ol id="spQs"></ol></details>
+    <details class="spQs" id="spQsBox" open><summary data-i="spq">要回答的问题</summary><ol id="spQs"></ol></details>
     <div class="live idle" id="live" aria-live="polite">开始讲吧，转写会出现在这里。</div>
-    <textarea id="manual" class="hide" rows="4" style="margin-top:10px" placeholder="这个浏览器不支持实时转写。讲完后在这里打字或粘贴手机转写。"></textarea>
-    <div class="row spBtns"><button class="pri big" id="endSpeak">我讲完了 →</button><button class="ghost" id="restart">重来（不记录）</button></div>
-    <p class="privacy">只录音，不录像。录音文件只保存在你自己的设备上，不会上传。实时转写由浏览器提供（Chrome 会用 Google 的语音识别服务）。</p>
-    <div class="handover hide" id="handover" aria-live="assertive"><p class="hoTip">把笔记放一边</p><div class="hoNum num" id="hoNum">3</div><p class="hoMsg" id="hoMsg">深呼吸，准备开口</p></div>
+    <textarea id="manual" class="hide" rows="4" style="margin-top:10px" data-iph="phManual" placeholder="这个浏览器不支持实时转写。讲完后在这里打字或粘贴手机转写。"></textarea>
+    <div class="row spBtns"><button class="pri big" id="endSpeak" data-i="endSpeak">我讲完了 →</button><button class="ghost" id="restart" data-i="restart">重来（不记录）</button></div>
+    <p class="privacy" data-i="priv2">只录音，不录像。录音文件只保存在你自己的设备上，不会上传。实时转写由浏览器提供（Chrome 会用 Google 的语音识别服务）。</p>
+    <div class="handover hide" id="handover" aria-live="assertive"><p class="hoTip" data-i="hoTip">把笔记放一边</p><div class="hoNum num" id="hoNum">3</div><p class="hoMsg" id="hoMsg">深呼吸，准备开口</p></div>
   </section>
 
   <!-- 5 debrief -->
@@ -337,46 +340,46 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
     <h1 class="serif dbTitle" id="dbTitle"></h1>
     <p class="dbSub num" id="dbSub"></p>
     <p class="dbDelta hide" id="dbDelta"></p>
-    <p class="dbTopic">话题：<b id="dbTopic"></b><span class="dbCat" id="dbCat"></span></p>
+    <p class="dbTopic"><span data-i="topicLbl">话题：</span><b id="dbTopic"></b><span class="dbCat" id="dbCat"></span></p>
 
     <div class="dbSec" id="txSec">
-      <h2>逐字稿</h2>
-      <p class="lbl">黄色是口头禅，<span class="psKey">[停]</span> 是卡住 3 秒以上的地方</p>
+      <h2 data-i="tx">逐字稿</h2>
+      <p class="lbl" data-ih="txHint">黄色是口头禅，<span class="psKey">[停]</span> 是卡住 3 秒以上的地方</p>
       <div class="tx" id="tx"></div>
-      <details id="editBox"><summary>修改逐字稿（转写有错字时）</summary><textarea id="txEdit" rows="5"></textarea><button class="ghost" id="reTx">更新</button></details>
+      <details id="editBox"><summary data-i="edit">修改逐字稿（转写有错字时）</summary><textarea id="txEdit" rows="5"></textarea><button class="ghost" id="reTx" data-i="reTx">更新</button></details>
     </div>
 
     <div class="coach" id="coach">
-      <h2>让 AI 当教练</h2>
-      <p class="lbl" id="coachHint">提示词已经写好话题和你的逐字稿。点一个 AI，提示词会先复制到剪贴板，跳转之后请直接粘贴发送。</p>
+      <h2 data-i="coach">让 AI 当教练</h2>
+      <p class="lbl" id="coachHint" data-i="coachHint">提示词已经写好话题和你的逐字稿。点一个 AI，提示词会先复制到剪贴板，跳转之后请直接粘贴发送。</p>
       <div class="coachEmpty hide" id="coachEmpty">
-        <p>先补上逐字稿，AI 才能给反馈</p>
-        <textarea id="fillTx" rows="4" placeholder="把你刚才讲的内容打出来，或粘贴手机转写"></textarea>
-        <button class="ghost" id="fillSave">保存逐字稿</button>
+        <p data-i="coachEmpty">先补上逐字稿，AI 才能给反馈</p>
+        <textarea id="fillTx" rows="4" data-iph="phFill" placeholder="把你刚才讲的内容打出来，或粘贴手机转写"></textarea>
+        <button class="ghost" id="fillSave" data-i="fillSave">保存逐字稿</button>
       </div>
       <div class="aigrid" id="aigrid"></div>
       <div class="toast" id="msg" role="status"></div>
-      <div class="coachMore"><button class="link" id="copyPrompt">只复制（用别的 AI）</button>
-      <details id="promptBox"><summary>看看提示词</summary><pre id="promptView"></pre></details></div>
+      <div class="coachMore"><button class="link" id="copyPrompt" data-i="copyPrompt">只复制（用别的 AI）</button>
+      <details id="promptBox"><summary data-i="seePrompt">看看提示词</summary><pre id="promptView"></pre></details></div>
     </div>
 
-    <div class="next"><button class="wine big" id="again">再讲一遍</button><button class="ghost" id="newCase">换一题</button></div>
-    <details class="more"><summary>更多</summary>
+    <div class="next"><button class="wine big" id="again" data-i="again">再讲一遍</button><button class="ghost" id="newCase" data-i="newCase">换一题</button></div>
+    <details class="more"><summary data-i="more">更多</summary>
       <div class="toolbar">
-        <button class="ghost" id="copyTx">复制逐字稿</button>
-        <button class="ghost" id="dlTx">下载逐字稿 .txt</button>
-        <button class="ghost hide" id="dlAudio">下载录音</button>
+        <button class="ghost" id="copyTx" data-i="copyTx">复制逐字稿</button>
+        <button class="ghost" id="dlTx" data-i="dlTx">下载逐字稿 .txt</button>
+        <button class="ghost hide" id="dlAudio" data-i="dlAudio">下载录音</button>
       </div>
     </details>
   </section>
 </main>
 
 <section class="log hide" id="log">
-  <h1 class="serif">发言记录</h1>
-  <div class="legend"><span><i class="lg-grape"></i>口头禅次数</span><span><i class="lg-coral"></i>卡壳次数</span></div>
+  <h1 class="serif" data-i="logH">发言记录</h1>
+  <div class="legend"><span><i class="lg-grape"></i><span data-i="lgF">口头禅次数</span></span><span><i class="lg-coral"></i><span data-i="lgP">卡壳次数</span></span></div>
   <div class="fig"><svg id="trend"></svg></div>
   <div id="entries"></div>
-  <p class="lbl">记录只存在这台设备的浏览器里，清除浏览器数据会一起清掉。</p>
+  <p class="lbl" data-i="logNote">记录只存在这台设备的浏览器里，清除浏览器数据会一起清掉。</p>
 </section>
 <footer>Airtime Created by MkdwY</footer>
 
@@ -385,18 +388,87 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 40px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BANK={
- '经济学名词':{q:['它是什么？用一句生活里的话讲清楚。','你的判断：它对现在的年轻人是利大于弊，还是弊大于利？','你的依据：一个数字或一件真事。'],t:['通货膨胀','加息','关税','汇率','消费降级','GDP','量化宽松','失业率','通货紧缩','最低工资','机会成本','供应链']},
- '心理学现象':{q:['它是什么？用一句话加一个场景讲清楚。','你的判断：它是需要克服的毛病，还是有用的本能？','你的依据：你自己或别人的一个例子。'],t:['锚定效应','损失厌恶','达克效应','冒充者综合征','确认偏误','从众效应','基本归因错误','拖延','心流','习得性无助','聚光灯效应','峰终定律']},
- 'AI概念':{q:['它是什么？用一个非技术的比方讲清楚。','你的判断：它是被高估的热词，还是真正重要的东西？','你的依据：一个产品或一次使用经历。'],t:['大语言模型','Token','上下文窗口','RAG 检索增强生成','模型幻觉','微调','模型蒸馏','AI Agent','多模态','MoE 混合专家','提示词注入','推理模型']},
- '自媒体黑话':{q:['它是什么？用一句大白话讲清楚。','接商单或看数据时，它怎么用？举一个例子或数字。','对博主来说，它为什么重要，或者容易踩什么坑？'],t:['刊例价','报备笔记','坑位费','置换合作','二次授权','CPM','CPE','薯条投流','封面点击率','互动率','回搜率','搜索流量占比']},
- '商业逻辑':{q:['它是什么？用一家公司讲清楚。','你的判断：它是成功的真正原因，还是事后总结出来的说法？','你的依据：一个成功或失败的例子。'],t:['护城河','飞轮效应','网络效应','双边市场','单位经济模型','LTV/CAC','订阅制','免费增值','价格歧视','渠道下沉','品牌溢价','规模效应']},
- '金融入门':{q:['它是什么？用一句大白话讲清楚。','举一个例子：谁在用它，怎么赚钱或亏钱？','普通人碰它，最大的风险是什么？'],t:['一级市场','二级市场','期货','杠杆交易','保证金','空头交易（做空）','止损','定向增发','衍生品','垃圾债券','借壳上市','场外交易（OTC）']}
+ econ:{col:'#E8833A',n:{zh:'经济学名词',en:'Economics'},
+  q:{zh:['它是什么？用一句生活里的话讲清楚。','你的判断：它对现在的年轻人是利大于弊，还是弊大于利？','你的依据：一个数字或一件真事。'],
+     en:['What is it? Explain it in one everyday sentence.','Your take: is it more good or more bad for young people today?','Your evidence: one number or one real story.']},
+  t:{zh:['通货膨胀','加息','关税','汇率','消费降级','GDP','量化宽松','失业率','通货紧缩','最低工资','机会成本','供应链'],
+     en:['Inflation','Interest rate hikes','Tariffs','Exchange rates','Trading down','GDP','Quantitative easing','Unemployment rate','Deflation','Minimum wage','Opportunity cost','Supply chain']}},
+ psych:{col:'#E2A92A',n:{zh:'心理学现象',en:'Psychology'},
+  q:{zh:['它是什么？用一句话加一个场景讲清楚。','你的判断：它是需要克服的毛病，还是有用的本能？','你的依据：你自己或别人的一个例子。'],
+     en:['What is it? One sentence plus one real-life scene.','Your take: a flaw to overcome, or a useful instinct?','Your evidence: an example from you or someone you know.']},
+  t:{zh:['锚定效应','损失厌恶','达克效应','冒充者综合征','确认偏误','从众效应','基本归因错误','拖延','心流','习得性无助','聚光灯效应','峰终定律'],
+     en:['Anchoring effect','Loss aversion','Dunning–Kruger effect','Impostor syndrome','Confirmation bias','Bandwagon effect','Fundamental attribution error','Procrastination','Flow','Learned helplessness','Spotlight effect','Peak–end rule']}},
+ ai:{col:'#4C7BD9',n:{zh:'AI概念',en:'AI concepts'},
+  q:{zh:['它是什么？用一个非技术的比方讲清楚。','你的判断：它是被高估的热词，还是真正重要的东西？','你的依据：一个产品或一次使用经历。'],
+     en:['What is it? Explain it with a non-technical analogy.','Your take: an overhyped buzzword, or something that really matters?','Your evidence: a product, or something you have used.']},
+  t:{zh:['大语言模型','Token','上下文窗口','RAG 检索增强生成','模型幻觉','微调','模型蒸馏','AI Agent','多模态','MoE 混合专家','提示词注入','推理模型'],
+     en:['Large language model','Token','Context window','RAG (retrieval-augmented generation)','Hallucination','Fine-tuning','Model distillation','AI agent','Multimodal AI','Mixture of Experts (MoE)','Prompt injection','Reasoning model']}},
+ creator:{col:'#B65FC7',n:{zh:'自媒体黑话',en:'Creator lingo'},
+  q:{zh:['它是什么？用一句大白话讲清楚。','接商单或看数据时，它怎么用？举一个例子或数字。','对博主来说，它为什么重要，或者容易踩什么坑？'],
+     en:['What is it? Say it in plain words.','How is it used in brand deals or analytics? Give an example or a number.','Why does it matter to creators, or what is the common trap?']},
+  t:{zh:['刊例价','报备笔记','坑位费','置换合作','二次授权','CPM','CPE','薯条投流','封面点击率','互动率','回搜率','搜索流量占比'],
+     en:['Rate card','Disclosed sponsored post','Upfront slot fee','Product-for-post deal','Content usage rights','CPM','CPE','Paid post boost','Thumbnail click-through rate','Engagement rate','Search-after-view rate','Search traffic share']}},
+ biz:{col:'#3FA463',n:{zh:'商业逻辑',en:'Business models'},
+  q:{zh:['它是什么？用一家公司讲清楚。','你的判断：它是成功的真正原因，还是事后总结出来的说法？','你的依据：一个成功或失败的例子。'],
+     en:['What is it? Explain it with one company.','Your take: the real reason companies win, or a story told in hindsight?','Your evidence: one success or one failure.']},
+  t:{zh:['护城河','飞轮效应','网络效应','双边市场','单位经济模型','LTV/CAC','订阅制','免费增值','价格歧视','渠道下沉','品牌溢价','规模效应'],
+     en:['Moat','Flywheel effect','Network effects','Two-sided marketplace','Unit economics','LTV/CAC','Subscription model','Freemium','Price discrimination','Going down-market','Brand premium','Economies of scale']}},
+ finance:{col:'#179E9A',n:{zh:'金融入门',en:'Finance 101'},
+  q:{zh:['它是什么？用一句大白话讲清楚。','举一个例子：谁在用它，怎么赚钱或亏钱？','普通人碰它，最大的风险是什么？'],
+     en:['What is it? Say it in plain words.','Give an example: who uses it, and how do they make or lose money?','What is the biggest risk for an ordinary person?']},
+  t:{zh:['一级市场','二级市场','期货','杠杆交易','保证金','空头交易（做空）','止损','定向增发','衍生品','垃圾债券','借壳上市','场外交易（OTC）'],
+     en:['Primary market','Secondary market','Futures','Leveraged trading','Margin','Short selling','Stop-loss order','Private placement','Derivatives','Junk bonds','Reverse merger','Over-the-counter (OTC) trading']}}
 };
+const OLDCAT={'经济学名词':'econ','经济名词':'econ','心理学现象':'psych','AI概念':'ai','AI 名词':'ai','自媒体黑话':'creator','商业逻辑':'biz','金融入门':'finance'};
+const COL=Object.fromEntries(Object.entries(BANK).map(([k,v])=>[k,v.col]));
+let UI='zh';try{UI=localStorage.getItem('airtime_ui')||((navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en')}catch(e){}
+if(UI!=='en')UI='zh';
+const L=(zh,en)=>UI==='en'?en:zh;
+const catName=id=>BANK[id]?BANK[id].n[UI]:id;
+const TOP=id=>BANK[id].t[UI];
+const PM=()=>UI==='en'?'[pause]':'[停]';
+const T={
+ sub:['表达训练工具','Speaking practice'],tabPlay:['练习','Practice'],tabLog:['发言记录','History'],
+ st1:['抽题','Draw'],st2:['搜索','Research'],st3:['表达','Speak'],st4:['复盘','Review'],
+ h1:['抽到哪个，就讲哪个','Whatever you draw, you talk about'],
+ l1:['选一个类别','Pick a category'],l2:['抽一个话题，并在你的笔记本上记下相关问题','Draw a topic, and write the questions down in your notebook'],l3:['选一个表达时长','Choose how long you will speak'],
+ draw:['抽一个','Draw'],toPrep:['开始准备 →','Start research →'],redraw:['再抽一次（仅一次）','Redraw (once only)'],
+ priv1:['只录音、不录像，录音只存在你自己的设备上','Audio only, no video. Recordings stay on your own device.'],
+ rule:['只用搜索引擎，<b>不要用 AI</b>','Search engines only, <b>no AI</b>'],
+ qsum:['点击回看要回答的问题','Tap to review the questions'],
+ giveUp:['放弃这题','Skip this topic'],
+ spq:['要回答的问题','Questions to answer'],
+ endSpeak:['我讲完了 →','I’m done →'],restart:['重来（不记录）','Restart (not saved)'],
+ priv2:['只录音，不录像。录音文件只保存在你自己的设备上，不会上传。实时转写由浏览器提供（Chrome 会用 Google 的语音识别服务）。','Audio only, no video. The recording stays on your device and is never uploaded. Live transcription comes from your browser (Chrome uses Google speech recognition).'],
+ hoTip:['把笔记放一边','Put your notes away'],
+ topicLbl:['话题：','Topic: '],tx:['逐字稿','Transcript'],
+ txHint:['黄色是口头禅，<span class="psKey">[停]</span> 是卡住 3 秒以上的地方','Yellow marks filler words; <span class="psKey">[pause]</span> marks a stop of 3+ seconds'],
+ edit:['修改逐字稿（转写有错字时）','Edit the transcript (if transcription got words wrong)'],reTx:['更新','Update'],
+ coach:['让 AI 当教练','Let AI coach you'],
+ coachHint:['提示词已经写好话题和你的逐字稿。点一个 AI，提示词会先复制到剪贴板，跳转之后请直接粘贴发送。','The prompt already includes your topic and transcript. Pick an AI: the prompt is copied to your clipboard first, so just paste it once the page opens.'],
+ coachEmpty:['先补上逐字稿，AI 才能给反馈','Add your transcript first so AI can give feedback'],fillSave:['保存逐字稿','Save transcript'],
+ copyPrompt:['只复制（用别的 AI）','Copy only (use another AI)'],seePrompt:['看看提示词','See the prompt'],
+ again:['再讲一遍','Speak again'],newCase:['换一题','New topic'],more:['更多','More'],
+ copyTx:['复制逐字稿','Copy transcript'],dlTx:['下载逐字稿 .txt','Download transcript .txt'],dlAudio:['下载录音','Download recording'],
+ logH:['发言记录','History'],lgF:['口头禅次数','Filler words'],lgP:['卡壳次数','Pauses'],
+ logNote:['记录只存在这台设备的浏览器里，清除浏览器数据会一起清掉。','Records stay in this browser on this device. Clearing browser data deletes them.'],
+ phManual:['这个浏览器不支持实时转写。讲完后在这里打字或粘贴手机转写。','This browser cannot transcribe live. When you are done, type here or paste a transcript from your phone.'],
+ phFill:['把你刚才讲的内容打出来，或粘贴手机转写','Type what you just said, or paste a transcript from your phone'],
+ ariaProg:['进度','Progress'],ariaCats:['题库','Topic categories']
+};
+function applyUI(){
+ document.documentElement.lang=UI==='en'?'en':'zh-CN';
+ document.querySelectorAll('[data-i]').forEach(el=>{const v=T[el.dataset.i];if(v)el.textContent=v[UI==='en'?1:0]});
+ document.querySelectorAll('[data-ih]').forEach(el=>{const v=T[el.dataset.ih];if(v)el.innerHTML=v[UI==='en'?1:0]});
+ document.querySelectorAll('[data-iph]').forEach(el=>{const v=T[el.dataset.iph];if(v)el.placeholder=v[UI==='en'?1:0]});
+ document.querySelectorAll('[data-iar]').forEach(el=>{const v=T[el.dataset.iar];if(v)el.setAttribute('aria-label',v[UI==='en'?1:0])});
+ const b=document.getElementById('uiLang');if(b){b.textContent=UI==='en'?'中文':'EN';b.setAttribute('aria-label',UI==='en'?'切换到中文':'Switch to English')}
+}
 const FILL_ZH=['怎么说呢','就是说','那个','就是','然后','其实','对吧','嗯','呃','额'];
 const FILL_EN=['you know','i mean','sort of','kind of','basically','actually','literally','um','uh','like'];
-let st={cat:'经济学名词',r:3,s:1,lang:'zh-CN',setOpen:false,topic:'',qs:[],redrawn:false};
+let st={cat:'econ',r:3,s:1,lang:'zh-CN',setOpen:false,topic:'',qs:[],redrawn:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('airtime_prefs')||'{}'))}catch(e){}
-if(!BANK[st.cat])st.cat='经济学名词';if(![3,10].includes(st.r))st.r=3;const SDUR={1:1,3:1,10:2};st.s=SDUR[st.r]; // speaking time follows prep time; old stored stime pref is ignored
+if(OLDCAT[st.cat])st.cat=OLDCAT[st.cat];if(!BANK[st.cat])st.cat='econ';if(![3,10].includes(st.r))st.r=3;const SDUR={1:1,3:1,10:2};st.s=SDUR[st.r]; // speaking time follows prep time; old stored stime pref is ignored
 st.s=SDUR[st.r];if(!['zh-CN','en-US'].includes(st.lang))st.lang='zh-CN';
 let log=[];try{log=JSON.parse(localStorage.getItem('airtime_log')||'[]')}catch(e){log=[]}
 const savePrefs=()=>{try{localStorage.setItem('airtime_prefs',JSON.stringify({cat:st.cat,r:st.r,lang:st.lang,setOpen:!!st.setOpen}))}catch(e){}};
@@ -407,28 +479,30 @@ let catPicked=false;
 function setNow(n){[1,2,3].forEach(k=>{const e=$('lbl'+k);if(e)e.classList.toggle('now',k===n)})}
 function openStep2(){if(catPicked)return;catPicked=true;const f=$('step2');f.removeAttribute('inert');f.classList.add('open');setNow(2)}
 function setup(){
- chips($('cats'),Object.keys(BANK),catPicked?st.cat:null,v=>{if(spinning)return false;st.cat=v;resetReel();openStep2()});[...$('cats').children].forEach(b=>b.style.setProperty('--c',COL[b.dataset.v]));
- chips($('rtime'),[3,10],st.r,v=>{st.r=v;st.s=SDUR[v]},v=>`<b>${SDUR[v]} 分钟</b><span>${v} 分钟搜索</span>`);
+ chips($('cats'),Object.keys(BANK),catPicked?st.cat:null,v=>{if(spinning)return false;st.cat=v;resetReel();openStep2()},v=>esc(catName(v)));[...$('cats').children].forEach(b=>b.style.setProperty('--c',COL[b.dataset.v]));
+ chips($('rtime'),[3,10],st.r,v=>{st.r=v;st.s=SDUR[v]},v=>`<b>${SDUR[v]} ${L('分钟','min')}</b><span>${v} ${L('分钟搜索','min research')}</span>`);
 
 }
 function paintSetSum(){if(!$('setSum'))return;$('setSum').textContent=`准备 ${st.r} 分钟 · 讲 ${st.s} 分钟 · ${st.lang==='zh-CN'?'中文':'English'}`}
 function paintProg(n){[...$('steps').children].forEach((s,i)=>s.className=i<n-1?'done':i===n-1?'on':'');$('progFill').style.width=((n-.5)/4*100)+'%'}
 paintProg(1);
-const BASE_TITLE=document.title;let screen=1;
-function show(n){screen=n;['s1','s2','s4','s5'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));paintProg(n);if(n===1||n===4)document.title=BASE_TITLE;window.scrollTo({top:0,behavior:'smooth'})}
+const baseTitle=()=>L('Airtime 表达训练工具','Airtime · Speaking practice');let screen=1;
+function show(n){screen=n;['s1','s2','s4','s5'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));paintProg(n);if(n===1||n===4)document.title=baseTitle();window.scrollTo({top:0,behavior:'smooth'})}
 // short soft chime, generated (no audio files); context is unlocked on a click before it is needed
 let fxCtx=null;function fx(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;fxCtx=fxCtx||new AC();fxCtx.resume&&fxCtx.resume();return fxCtx}catch(e){return null}}
 function chime(){const c=fx();if(!c)return;try{const t=c.currentTime+.02,out=c.createGain();out.gain.value=.22;out.connect(c.destination);[[1,1,2.6],[2.76,.45,1.6],[5.4,.22,1],[8.93,.1,.6]].forEach(([r,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=880*r;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.05)})}catch(e){}}
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
-const COL={'经济学名词':'#E8833A','心理学现象':'#E2A92A','AI概念':'#4C7BD9','自媒体黑话':'#B65FC7','商业逻辑':'#3FA463','金融入门':'#179E9A'};
-function pick(){const b=BANK[st.cat];let t;do{t=b.t[Math.floor(Math.random()*b.t.length)]}while(t===st.topic&&b.t.length>1);return t}
-function paintTopic(){$('topic').textContent=st.topic;$('resCat').textContent=st.cat;$('resCat').style.color=COL[st.cat];$('qs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('')}
+function pick(){const b=TOP(st.cat);let t;do{t=b[Math.floor(Math.random()*b.length)]}while(t===st.topic&&b.length>1);return t}
+function paintTopic(){$('topic').textContent=st.topic;$('resCat').textContent=catName(st.cat);$('resCat').style.color=COL[st.cat];$('qs').innerHTML=st.qs.map(q=>`<li>${esc(q)}</li>`).join('')}
 const LH=80;let items=[],pos=0,speed=1.8,running=false,stopping=null,raf=0,spinning=false;
-function buildStrip(){const t=BANK[st.cat].t;const sh=[...t].sort(()=>Math.random()-.5);items=[];items=['','话题会停在这里'];for(let i=0;i<8;i++)items.push(...sh);$('reel').classList.remove('done');$('reel').classList.add('idle');$('strip').innerHTML=items.map((x,i)=>`<div${i===1?' class="ph"':''}>${esc(x)}</div>`).join('');pos=0}
+function buildStrip(){const t=TOP(st.cat);const sh=[...t].sort(()=>Math.random()-.5);items=[];items=['',L('话题会停在这里','Your topic lands here')];for(let i=0;i<8;i++)items.push(...sh);$('reel').classList.remove('done');$('reel').classList.add('idle');$('strip').innerHTML=items.map((x,i)=>`<div${i===1?' class="ph"':''}>${esc(x)}</div>`).join('');fitStrip();pos=0}
+// shrink long topics so they fit the reel window instead of being cut off
+function fitStrip(){const rows=[...$('strip').children];if(!rows.length)return;const base=parseFloat(getComputedStyle(rows[0]).fontSize);const seen={};rows.forEach(r=>{const t=r.textContent;if(!t)return;if(seen[t]){r.style.fontSize=seen[t];return}r.style.fontSize='';let f=base;while(r.scrollWidth>r.clientWidth+1&&f>15){f-=1;r.style.fontSize=f+'px'}seen[t]=r.style.fontSize})}
+window.addEventListener('resize',()=>{clearTimeout(window.__fit);window.__fit=setTimeout(fitStrip,150)});
 function frame(){const max=(items.length-6)*LH;
  if(stopping){const k=Math.min(1,(performance.now()-stopping.t0)/stopping.d);const e=1-Math.pow(1-k,3);pos=stopping.from+(stopping.to-stopping.from)*e;if(k>=1){const s=stopping;stopping=null;running=false;s.done()}}
- else if(running){pos+=speed*(LH/20);if(pos>max/2)pos-=BANK[st.cat].t.length*LH*3}
+ else if(running){pos+=speed*(LH/20);if(pos>max/2)pos-=TOP(st.cat).length*LH*3}
  $('strip').style.transform=`translateY(${-pos}px)`;if(running||stopping)raf=requestAnimationFrame(frame)}
 function resetReel(){cancelAnimationFrame(raf);running=false;stopping=null;buildStrip();$('strip').style.transform='none';$('result').classList.add('hide');$('result').classList.remove('dim');if(typeof setNow==='function')setNow(catPicked?2:1);$('drawWrap').classList.remove('hide');$('draw').disabled=false}
 function setBusy(on){spinning=on;$('draw').disabled=on;[...$('cats').children].forEach(b=>b.disabled=on&&b.getAttribute('aria-pressed')!=='true')}
@@ -436,8 +510,8 @@ function roll(){$('reel').classList.remove('idle','done');cancelAnimationFrame(r
 // one entry point for draw / redraw / today: blocks re-entry for the whole roll
 function startDraw(isRedraw,force,delay){if(spinning)return;setBusy(true);$('result').classList.toggle('dim',!$('result').classList.contains('hide'));roll();setTimeout(()=>stopOn(isRedraw,force),delay||500)}
 function stopOn(isRedraw,force){if(!running)roll();
- const cur=Math.round(pos/LH);let idx=cur+6+Math.floor(Math.random()*BANK[st.cat].t.length);if(force){idx=cur+6;while(items[idx+1]!==force&&idx<items.length-3)idx++}else if(items[idx+1]===st.topic)idx++;
- stopping={t0:performance.now(),d:1400,from:pos,to:(idx)*LH,done:()=>{const hit=$('strip').children[idx+1];hit&&hit.classList.add('hit');$('reel').classList.add('idle','done');st.topic=items[idx+1];st.redrawn=!!isRedraw;paintTopic();setTimeout(()=>{$('result').classList.remove('hide','dim');setNow(3);$('drawWrap').classList.add('hide');$('redraw').classList.toggle('hide',!!isRedraw);setBusy(false);$('result').scrollIntoView({behavior:'smooth',block:'nearest'})},300)}}}
+ const cur=Math.round(pos/LH);let idx=cur+6+Math.floor(Math.random()*TOP(st.cat).length);if(force){idx=cur+6;while(items[idx+1]!==force&&idx<items.length-3)idx++}else if(items[idx+1]===st.topic)idx++;
+ stopping={t0:performance.now(),d:1400,from:pos,to:(idx)*LH,done:()=>{const hit=$('strip').children[idx+1];hit&&hit.classList.add('hit');$('reel').classList.add('idle','done');st.topic=items[idx+1];st.qs=BANK[st.cat].q[UI].slice();st.redrawn=!!isRedraw;paintTopic();setTimeout(()=>{$('result').classList.remove('hide','dim');setNow(3);$('drawWrap').classList.add('hide');$('redraw').classList.toggle('hide',!!isRedraw);setBusy(false);$('result').scrollIntoView({behavior:'smooth',block:'nearest'})},300)}}}
 $('draw').onclick=()=>startDraw(false);
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 $('redraw').onclick=()=>{if(!st.redrawn)startDraw(true,null,700)};
@@ -445,14 +519,14 @@ buildStrip();
 let tick=null,endAt=0,remain=0,paused=false,onTick=null;
 function clock(ms,el,done){clearInterval(tick);endAt=Date.now()+ms;paused=false;const step=()=>{const left=endAt-Date.now();el.textContent=fmt(left);el.classList.toggle('low',left<=15000);onTick&&onTick(left,ms);if(left<=0){clearInterval(tick);done()}};step();tick=setInterval(step,200)}
 let prepOn=false,autoPaused=false;
-const prepTitle=left=>{document.title=`${fmt(left)} · 准备 · Airtime`};
-$('toPrep').onclick=()=>{fx();prepOn=true;autoPaused=false;$('pause').classList.remove('hide');$('toCall').textContent='准备好了，开口 →';$('prepTopic').textContent=st.topic;$('prepQsBox').open=false;$('prepQs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('');show(2);$('pause').textContent='暂停';onTick=prepTitle;clock(st.r*60000,$('rclock'),timeUp)};
-function pausePrep(){if(paused||!prepOn)return;remain=endAt-Date.now();clearInterval(tick);paused=true;$('pause').textContent='继续';document.title=`已暂停 ${fmt(remain)} · 准备 · Airtime`}
-function resumePrep(){if(!paused||!prepOn)return;onTick=prepTitle;clock(remain,$('rclock'),timeUp);$('pause').textContent='暂停'}
+const prepTitle=left=>{document.title=`${fmt(left)} · ${L('准备','Research')} · Airtime`};
+$('toPrep').onclick=()=>{fx();prepOn=true;autoPaused=false;$('pause').classList.remove('hide');$('toCall').textContent=L('准备好了，开口 →','I’m ready, start speaking →');$('prepTopic').textContent=st.topic;$('prepQsBox').open=false;$('prepQs').innerHTML=st.qs.map(q=>`<li>${esc(q)}</li>`).join('');show(2);$('pause').textContent=L('暂停','Pause');onTick=prepTitle;clock(st.r*60000,$('rclock'),timeUp)};
+function pausePrep(){if(paused||!prepOn)return;remain=endAt-Date.now();clearInterval(tick);paused=true;$('pause').textContent=L('继续','Resume');document.title=`${L('已暂停','Paused')} ${fmt(remain)} · ${L('准备','Research')} · Airtime`}
+function resumePrep(){if(!paused||!prepOn)return;onTick=prepTitle;clock(remain,$('rclock'),timeUp);$('pause').textContent=L('暂停','Pause')}
 $('pause').onclick=()=>paused?resumePrep():pausePrep();
 $('toCall').onclick=()=>{prepOn=false;paused=false;startSpeak()};
 $('giveUp').onclick=()=>{clearInterval(tick);prepOn=false;paused=false;onTick=null;st.topic='';st.redrawn=false;resetReel();show(1)};
-function timeUp(){prepOn=false;onTick=null;$('rclock').textContent='时间到';$('rclock').classList.add('low');$('toCall').textContent='时间到，开口 →';$('pause').classList.add('hide');document.title='⏰ 时间到 · 开口';chime()}
+function timeUp(){prepOn=false;onTick=null;$('rclock').textContent=L('时间到','Time’s up');$('rclock').classList.add('low');$('toCall').textContent=L('时间到，开口 →','Time’s up, start speaking →');$('pause').classList.add('hide');document.title=L('⏰ 时间到 · 开口','⏰ Time’s up · Speak');chime()}
 
 // speech + recording
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -464,18 +538,18 @@ function heard(){const now=Date.now();if(!vadOn&&lastVoice&&now-lastVoice>=3000)
 function liveMsg(t,cls){const l=$('live');l.textContent=t;l.classList.remove('idle','err','scrolled');cls&&l.classList.add(cls)}
 function paintLive(){const l=$('live');l.classList.remove('idle','err');l.textContent=(finalTx+interim)||'…';l.scrollTop=l.scrollHeight;l.classList.toggle('scrolled',l.scrollTop>0)}
 let srErr='';
-function startSR(){if(!SR){liveMsg('这个浏览器不支持实时转写（建议用 Chrome 或 Edge）。录音照常进行。','err');return false}srErr='';const me=new SR();rec=me;rec.lang=st.lang;rec.continuous=true;rec.interimResults=true;
- rec.onresult=e=>{if(rec!==me||!listening)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];const t=r[0].transcript;if(r.isFinal){if(t.trim()){heard();finalTx+=(pendPause?' [停] ':'')+t+(st.lang==='en-US'?' ':'');pendPause=false}}else it+=t}interim=it;if(it.trim())heard();paintLive()};
+function startSR(){if(!SR){liveMsg(L('这个浏览器不支持实时转写（建议用 Chrome 或 Edge）。录音照常进行。','This browser cannot transcribe live (try Chrome or Edge). Recording continues.'),'err');return false}srErr='';const me=new SR();rec=me;rec.lang=st.lang;rec.continuous=true;rec.interimResults=true;
+ rec.onresult=e=>{if(rec!==me||!listening)return;let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];const t=r[0].transcript;if(r.isFinal){if(t.trim()){heard();finalTx+=(pendPause?' '+PM()+' ':'')+t+(st.lang==='en-US'?' ':'');pendPause=false}}else it+=t}interim=it;if(it.trim())heard();paintLive()};
  rec.onend=()=>{if(rec!==me)return;if(listening){try{me.start()}catch(e){}}};
- rec.onerror=e=>{const m={'not-allowed':location.protocol==='file:'?'转写用不了：直接双击打开的本地文件，Chrome 不允许语音转写。要用网址打开（比如 GitHub Pages）。':'转写用不了：麦克风权限被拒绝了。点地址栏左边的图标，允许麦克风。','service-not-allowed':'转写用不了：这个浏览器不提供语音识别服务。','network':'转写用不了：连不上浏览器的语音识别服务，检查一下网络。','audio-capture':'转写用不了：没有找到麦克风。','language-not-supported':'转写用不了：浏览器不支持这个语言。'};
- if(rec!==me||e.error==='no-speech'||e.error==='aborted')return;listening=false;srErr=m[e.error]||('转写出错了：'+e.error);liveMsg(srErr+(finalTx?'\n\n已转写：'+finalTx:''),'err');manualMode('讲完后在这里打字，或粘贴手机转写。录音和卡壳统计照常进行。')};
+ rec.onerror=e=>{const m=UI==='en'?{'not-allowed':location.protocol==='file:'?'Transcription unavailable: Chrome blocks speech recognition on files opened from your computer. Open it from a web address (e.g. GitHub Pages).':'Transcription unavailable: microphone permission was denied. Click the icon left of the address bar to allow it.','service-not-allowed':'Transcription unavailable: this browser does not offer speech recognition.','network':'Transcription unavailable: cannot reach the browser speech service. Check your connection.','audio-capture':'Transcription unavailable: no microphone found.','language-not-supported':'Transcription unavailable: this language is not supported.'}:{'not-allowed':location.protocol==='file:'?'转写用不了：直接双击打开的本地文件，Chrome 不允许语音转写。要用网址打开（比如 GitHub Pages）。':'转写用不了：麦克风权限被拒绝了。点地址栏左边的图标，允许麦克风。','service-not-allowed':'转写用不了：这个浏览器不提供语音识别服务。','network':'转写用不了：连不上浏览器的语音识别服务，检查一下网络。','audio-capture':'转写用不了：没有找到麦克风。','language-not-supported':'转写用不了：浏览器不支持这个语言。'};
+ if(rec!==me||e.error==='no-speech'||e.error==='aborted')return;listening=false;srErr=m[e.error]||(L('转写出错了：','Transcription error: ')+e.error);liveMsg(srErr+(finalTx?'\n\n'+L('已转写：','Transcribed so far: ')+finalTx:''),'err');manualMode(L('讲完后在这里打字，或粘贴手机转写。录音和卡壳统计照常进行。','Type here when you are done, or paste a transcript from your phone. Recording and pause counting continue.'))};
  try{rec.start();listening=true;return true}catch(e){return false}}
 // recording indicator = microphone state (independent of transcription)
 function setRec(on,text){$('recPill').classList.toggle('on',on);$('recState').textContent=text;if(!on)level(0)}
 const BARS=[.55,.8,1,.8,.55];
 function level(v){[...$('meter').children].forEach((b,i)=>b.style.transform=`scaleY(${(.15+.85*Math.min(1,v)*BARS[i]).toFixed(2)})`)}
 const SWAP='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h9.5M10 2.5 12.5 5 10 7.5M13 11H3.5M6 8.5 3.5 11 6 13.5"/></svg>';
-function paintLang(){$('langBtn').innerHTML=`转写：${st.lang==='zh-CN'?'中文':'English'}${SWAP}`}
+function paintLang(){$('langBtn').innerHTML=`${L('转写：','Transcript: ')}${st.lang==='zh-CN'?L('中文','Chinese'):'English'}${SWAP}`}
 $('langBtn').onclick=()=>{st.lang=st.lang==='zh-CN'?'en-US':'zh-CN';savePrefs();paintLang();setup();if(listening&&rec){const old=rec;rec=null;try{old.abort()}catch(e){}if(interim.trim()){finalTx+=interim;interim=''}startSR()}};
 function manualMode(t){$('manual').classList.remove('hide');if(t)$('manual').placeholder=t}
 function startVad(s){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();actx.resume&&actx.resume();const src=actx.createMediaStreamSource(s);const an=actx.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);noise=0.01;voiceMs=0;silenceStart=0;heardOnce=false;vadOn=true;
@@ -497,24 +571,24 @@ function startSpeak(){
  sess++;if(phase!=='idle')stopRound();else{clearInterval(tick);onTick=null}
  const my=sess;phase='countdown';mr=null;audioBlob=null;stream=null;
  finalTx='';interim='';pauses=0;pendPause=false;lastVoice=0;
- liveMsg('开始讲吧，转写会出现在这里。','idle');$('manual').value='';$('manual').classList.add('hide');$('dlAudio').classList.add('hide');$('msg').textContent='';
- st.s=SDUR[st.r];$('spQsBox').open=matchMedia('(min-width:600px)').matches;$('spTopic').textContent=st.topic;$('spCat').textContent=st.cat;$('spQs').innerHTML=BANK[st.cat].q.map(q=>`<li>${esc(q)}</li>`).join('');paintLang();
- $('sclock').textContent=fmt(st.s*60000);$('sclock').classList.remove('low');setRec(false,'马上开始');$('endSpeak').disabled=true;
- $('tabLog').disabled=true;$('tabLog').title='讲完再看记录';document.title='准备开口 · Airtime';
+ liveMsg(L('开始讲吧，转写会出现在这里。','Start talking. Your transcript will appear here.'),'idle');$('manual').value='';$('manual').classList.add('hide');$('dlAudio').classList.add('hide');$('msg').textContent='';
+ st.s=SDUR[st.r];$('spQsBox').open=matchMedia('(min-width:600px)').matches;$('spTopic').textContent=st.topic;$('spCat').textContent=catName(st.cat);$('spQs').innerHTML=st.qs.map(q=>`<li>${esc(q)}</li>`).join('');paintLang();
+ $('sclock').textContent=fmt(st.s*60000);$('sclock').classList.remove('low');setRec(false,L('马上开始','Starting soon'));$('endSpeak').disabled=true;
+ $('tabLog').disabled=true;$('uiLang').disabled=true;$('tabLog').title=L('讲完再看记录','Finish speaking first');document.title=L('准备开口 · Airtime','Get ready · Airtime');
  show(3);
  micP=getMic(my);
- const ho=$('handover'),num=$('hoNum');ho.classList.remove('hide','out');$('hoMsg').textContent='深呼吸，准备开口';
+ const ho=$('handover'),num=$('hoNum');ho.classList.remove('hide','out');$('hoMsg').textContent=L('深呼吸，准备开口','Take a breath, get ready to speak');
  let n=3;const paint=()=>{num.classList.remove('tick','wait');void num.offsetWidth;num.textContent=n;num.classList.add('tick')};paint();
  hoTimer=setInterval(()=>{if(my!==sess)return clearInterval(hoTimer);n--;if(n>0)paint();else{clearInterval(hoTimer);hoTimer=null;goLive(my)}},1000);
 }
 async function goLive(my){
- if(micState==='pending'){$('hoNum').classList.add('wait');$('hoMsg').textContent='等待麦克风…'}
+ if(micState==='pending'){$('hoNum').classList.add('wait');$('hoMsg').textContent=L('等待麦克风…','Waiting for the microphone…')}
  const s=await micP;if(my!==sess||phase!=='countdown')return;
  $('handover').classList.add('out');setTimeout(()=>{if(my===sess)$('handover').classList.add('hide')},360);
  phase='live';speakStart=Date.now();$('endSpeak').disabled=false;
- if(s){stream=s;startVad(s);startRecorder(s,my);setRec(true,'录音中')}else setRec(false,'没拿到麦克风，只转写');
+ if(s){stream=s;startVad(s);startRecorder(s,my);setRec(true,L('录音中','Recording'))}else setRec(false,L('没拿到麦克风，只转写','No microphone, transcript only'));
  if(!startSR())manualMode();
- onTick=left=>{document.title=`${fmt(left)} · 开口中 · Airtime`};
+ onTick=left=>{document.title=`${fmt(left)} · ${L('开口中','Speaking')} · Airtime`};
  clock(st.s*60000,$('sclock'),()=>{chime();endSpeak()});
 }
 $('restart').onclick=()=>startSpeak();
@@ -523,29 +597,29 @@ let cur=null;
 function endSpeak(){
  if(phase!=='live')return;phase='idle';
  stopVad();
- clearInterval(tick);onTick=null;listening=false;try{rec&&rec.stop()}catch(e){}setRec(false,'已结束');
+ clearInterval(tick);onTick=null;listening=false;try{rec&&rec.stop()}catch(e){}setRec(false,L('已结束','Finished'));
  try{mr&&mr.state!=='inactive'&&mr.stop()}catch(e){}stream=null;
- $('tabLog').disabled=false;$('tabLog').removeAttribute('title');
+ $('tabLog').disabled=false;$('uiLang').disabled=false;$('tabLog').removeAttribute('title');
  if(interim.trim()){finalTx+=interim;interim=''}
  const used=Math.min(st.s*60,(Date.now()-speakStart)/1000);
- cur={id:'r'+Date.now(),ts:Date.now(),cat:st.cat,topic:st.topic,r:st.r,s:st.s,lang:st.lang,used:Math.round(used),tx:(finalTx.trim()||$('manual').value.trim()),pauses};
+ cur={id:'r'+Date.now(),ts:Date.now(),cat:st.cat,topic:st.topic,r:st.r,s:st.s,lang:st.lang,used:Math.round(used),tx:(finalTx.trim()||$('manual').value.trim()),pauses,qs:st.qs.slice(),ui:UI};
  log.unshift(cur);analyse();saveLog();show(4);$('msg').textContent='';$('promptBox').open=false;$('editBox').open=false;
 }
 function fillers(){return cur.lang==='en-US'?FILL_EN:FILL_ZH}
 function fillRe(){return new RegExp('('+[...fillers()].sort((a,b)=>b.length-a.length).map(f=>cur.lang==='en-US'?'\\b'+f+'\\b':f).join('|')+')','gi')}
-const dur=sec=>sec>=60?`${Math.floor(sec/60)} 分 ${String(sec%60).padStart(2,'0')} 秒`:`${sec} 秒`;
+const dur=sec=>UI==='en'?(sec>=60?`${Math.floor(sec/60)} min ${sec%60} s`:`${sec} s`):(sec>=60?`${Math.floor(sec/60)} 分 ${String(sec%60).padStart(2,'0')} 秒`:`${sec} 秒`);
 function delta(){const i=log.findIndex(x=>x.id===cur.id);const prev=log[i+1];if(!prev||!cur.tx||!prev.tx||prev.fillers==null)return null;
  const parts=[];const df=prev.fillers-cur.fillers,dp=prev.pauses-cur.pauses;
- if(df>0)parts.push(`少 ${df} 个口头禅`);else if(df<0)parts.push(`多 ${-df} 个口头禅`);
- if(dp>0)parts.push(`少卡壳 ${dp} 次`);else if(dp<0)parts.push(`多卡壳 ${-dp} 次`);
- if(!parts.length)return{t:'和上一轮持平',up:false};return{t:'比上一轮'+parts.join('，'),up:df<0||(df===0&&dp<0)}}
+ if(df>0)parts.push(L(`少 ${df} 个口头禅`,`${df} fewer filler${df>1?'s':''}`));else if(df<0)parts.push(L(`多 ${-df} 个口头禅`,`${-df} more filler${-df>1?'s':''}`));
+ if(dp>0)parts.push(L(`少卡壳 ${dp} 次`,`${dp} fewer pause${dp>1?'s':''}`));else if(dp<0)parts.push(L(`多卡壳 ${-dp} 次`,`${-dp} more pause${-dp>1?'s':''}`));
+ if(!parts.length)return{t:L('和上一轮持平','Same as last round'),up:false};return{t:L('比上一轮','Vs. last round: ')+parts.join(L('，',', ')),up:df<0||(df===0&&dp<0)}}
 function analyse(){
  const t=cur.tx;const m=t.match(fillRe());cur.fillers=m?m.length:0;
- $('dbTitle').textContent=`你讲了 ${dur(cur.used)}`;
- $('dbSub').innerHTML=t?`<span class="nw">口头禅 ${cur.fillers} 次</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`:`<span class="nw">还没有逐字稿</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`;
+ $('dbTitle').textContent=L(`你讲了 ${dur(cur.used)}`,`You spoke for ${dur(cur.used)}`);
+ $('dbSub').innerHTML=t?L(`<span class="nw">口头禅 ${cur.fillers} 次</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`,`<span class="nw">Fillers: ${cur.fillers}</span> · <span class="nw">Pauses: ${cur.pauses}</span>`):L(`<span class="nw">还没有逐字稿</span> · <span class="nw">卡壳 ${cur.pauses} 次</span>`,`<span class="nw">No transcript yet</span> · <span class="nw">Pauses: ${cur.pauses}</span>`);
  const d=delta();$('dbDelta').classList.toggle('hide',!d);if(d){$('dbDelta').textContent=d.t;$('dbDelta').classList.toggle('up',d.up)}
- $('dbCat').textContent=cur.cat;$('dbTopic').textContent=cur.topic;
- $('tx').innerHTML=esc(t).replace(fillRe(),'<mark>$1</mark>').replace(/\[停\]/g,'<span class="ps">[停]</span>');
+ $('dbCat').textContent=catName(cur.cat);$('dbTopic').textContent=cur.topic;
+ $('tx').innerHTML=esc(t).replace(fillRe(),'<mark>$1</mark>').replace(/\[(停|pause)\]/g,'<span class="ps">[$1]</span>');
  $('txEdit').value=t;$('promptView').textContent=prompt();
  // empty transcript: hide the transcript section, ask for it inside the coach area, lock the AI buttons
  $('txSec').classList.toggle('hide',!t);$('coachEmpty').classList.toggle('hide',!!t);$('coachHint').classList.toggle('hide',!t);
@@ -558,9 +632,9 @@ $('fillTx').oninput=gateAI;
 $('fillSave').onclick=()=>{if($('fillTx').value.trim())commitTx($('fillTx').value)};
 
 function prompt(){
- const tx=cur.tx||'（无）';
- const qs=((BANK[cur.cat]||{}).q||[]);
- if(cur.lang==='en-US')return `I'm practicing thinking fast and speaking clearly. I drew a random topic, researched it on my own for ${cur.r} minutes using only a search engine (no AI), then put my notes away and explained it out loud in ${cur.s} minute(s). Below is my transcript. It comes from speech-to-text, so ignore homophone errors. "[停]" marks a pause of 3+ seconds.
+ const ui=cur.ui||(cur.lang==='en-US'?'en':'zh');const tx=cur.tx||(ui==='en'?'(none)':'（无）');
+ const qs=cur.qs||(BANK[cur.cat]?BANK[cur.cat].q[ui]:[]);
+ if(ui==='en')return `I'm practicing thinking fast and speaking clearly. I drew a random topic, researched it on my own for ${cur.r} minutes using only a search engine (no AI), then put my notes away and explained it out loud in ${cur.s} minute(s). Below is my transcript. It comes from speech-to-text, so ignore homophone errors. "[pause]" (or "[停]") marks a pause of 3+ seconds.
 
 Topic: ${cur.topic}
 The three questions I was supposed to answer, in order:
@@ -598,44 +672,50 @@ ${qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}
 function toast(t){const m=$('msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on')}
 // synchronous copy inside the click (works before a new tab steals focus); async API as backup
 function copyNow(text){let ok=false;const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;pointer-events:none';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(!ok&&navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>{});ok=true}return ok}
-function copy(text,okMsg){if(copyNow(text))toast(okMsg);else{toast('浏览器不让自动复制：请在「看看提示词」里手动全选复制。');$('promptBox').open=true}}
-$('copyTx').onclick=()=>copy(cur.tx,'逐字稿已复制');
+function copy(text,okMsg){if(copyNow(text))toast(okMsg);else{toast(L('浏览器不让自动复制：请在「看看提示词」里手动全选复制。','Your browser blocked auto-copy. Open “See the prompt” and copy it manually.'));$('promptBox').open=true}}
+$('copyTx').onclick=()=>copy(cur.tx,L('逐字稿已复制','Transcript copied'));
 const pendingFill=()=>{if(!cur.tx&&$('fillTx').value.trim())commitTx($('fillTx').value)};
-$('copyPrompt').onclick=()=>{pendingFill();if(cur.tx)copy(prompt(),'提示词已复制到剪贴板，打开任意 AI 直接粘贴就行')};
+$('copyPrompt').onclick=()=>{pendingFill();if(cur.tx)copy(prompt(),L('提示词已复制到剪贴板，打开任意 AI 直接粘贴就行','Prompt copied to your clipboard. Paste it into any AI.'))};
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const stamp=()=>{const d=new Date(cur.ts);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
-$('dlTx').onclick=()=>download(new Blob([`话题：${cur.topic}\n题库：${cur.cat}\n查资料 ${cur.r} 分钟 · 开口 ${cur.s} 分钟\n口头禅 ${cur.fillers} 次 · 卡壳 ${cur.pauses} 次\n\n${cur.tx}\n`],{type:'text/plain;charset=utf-8'}),`airtime-${stamp()}.txt`);
+$('dlTx').onclick=()=>download(new Blob([UI==='en'?`Topic: ${cur.topic}\nCategory: ${catName(cur.cat)}\nResearch ${cur.r} min · Speaking ${cur.s} min\nFillers: ${cur.fillers} · Pauses: ${cur.pauses}\n\n${cur.tx}\n`:`话题：${cur.topic}\n题库：${catName(cur.cat)}\n查资料 ${cur.r} 分钟 · 开口 ${cur.s} 分钟\n口头禅 ${cur.fillers} 次 · 卡壳 ${cur.pauses} 次\n\n${cur.tx}\n`],{type:'text/plain;charset=utf-8'}),`airtime-${stamp()}.txt`);
 $('dlAudio').onclick=()=>audioBlob&&download(audioBlob,`airtime-${stamp()}.${audioExt}`);
 const AIS=[
  {k:'gpt',name:'ChatGPT',dom:'chatgpt.com',fb:'C',url:p=>'https://chatgpt.com/?q='+encodeURIComponent(p),fill:true},
  {k:'claude',name:'Claude',dom:'claude.ai',fb:'C',url:p=>'https://claude.ai/new?q='+encodeURIComponent(p),fill:true},
  {k:'deepseek',name:'DeepSeek',dom:'deepseek.com',fb:'D',url:()=>'https://chat.deepseek.com/'},
- {k:'doubao',name:'豆包',dom:'doubao.com',fb:'豆',url:()=>'https://www.doubao.com/chat/'},
- {k:'qwen',name:'通义千问',dom:'tongyi.com',fb:'通',url:()=>'https://www.tongyi.com/qianwen/'}];
-$('aigrid').innerHTML=AIS.map(a=>`<button class="aibtn" data-ai="${a.k}"><span class="ailogo"><img src="https://www.google.com/s2/favicons?domain=${a.dom}&sz=64" alt="" width="30" height="30" loading="lazy"><b>${esc(a.fb)}</b></span><span>${esc(a.name)}</span></button>`).join('');
-$('aigrid').querySelectorAll('img').forEach(img=>{const fb=()=>{img.parentNode&&img.parentNode.classList.add('fb');img.remove()};img.addEventListener('error',fb);if(img.complete&&!img.naturalWidth)fb()});
+ {k:'doubao',name:'豆包',en:'Doubao',dom:'doubao.com',fb:'豆',url:()=>'https://www.doubao.com/chat/'},
+ {k:'qwen',name:'通义千问',en:'Qwen',dom:'tongyi.com',fb:'通',url:()=>'https://www.tongyi.com/qianwen/'}];
+const aiName=a=>UI==='en'&&a.en?a.en:a.name;
+function paintAI(){$('aigrid').innerHTML=AIS.map(a=>`<button class="aibtn" data-ai="${a.k}"><span class="ailogo"><img src="https://www.google.com/s2/favicons?domain=${a.dom}&sz=64" alt="" width="30" height="30" loading="lazy"><b>${esc(a.fb)}</b></span><span>${esc(aiName(a))}</span></button>`).join('');
+$('aigrid').querySelectorAll('img').forEach(img=>{const fb=()=>{img.parentNode&&img.parentNode.classList.add('fb');img.remove()};img.addEventListener('error',fb);if(img.complete&&!img.naturalWidth)fb()});if(cur)gateAI()}
+paintAI();
 $('aigrid').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b||b.disabled)return;pendingFill();if(!cur.tx)return;const a=AIS.find(x=>x.k===b.dataset.ai);const p=prompt();
- copy(p,a.fill?`提示词已复制到剪贴板。跳转到 ${a.name} 后会自动填好，没填上就直接粘贴`:`提示词已复制到剪贴板。跳转到 ${a.name} 后，请直接粘贴发送`);
+ copy(p,UI==='en'?(a.fill?`Prompt copied to your clipboard. ${aiName(a)} will fill it in automatically; if not, just paste.`:`Prompt copied to your clipboard. Paste it once ${aiName(a)} opens.`):(a.fill?`提示词已复制到剪贴板。跳转到 ${a.name} 后会自动填好，没填上就直接粘贴`:`提示词已复制到剪贴板。跳转到 ${a.name} 后，请直接粘贴发送`));
  window.open(a.url(p),'_blank','noopener')};
 $('again').onclick=()=>startSpeak();
 $('newCase').onclick=()=>{clearInterval(tick);st.topic='';st.redrawn=false;setup();resetReel();show(1)};
 
 // log
 function paintLog(){
- $('entries').innerHTML=log.length?log.map(r=>{const d=new Date(r.ts);return `<details class="entry"><summary><b>${esc(r.topic)}</b><span class="meta">${d.getMonth()+1}/${d.getDate()} · 口头禅 ${r.fillers??'–'} · 卡壳 ${r.pauses}</span></summary><div class="lbl" style="margin-top:8px">${esc(r.cat)} · 查 ${r.r} 分钟 · 讲 ${r.s} 分钟</div><pre>${esc(r.tx||'（无逐字稿）')}</pre><button class="ghost sm" data-del="${esc(r.id)}">删除这条</button></details>`}).join(''):'<p class="lbl">还没有记录。去「练习」抽一题吧。</p>';
+ $('entries').innerHTML=log.length?log.map(r=>{const d=new Date(r.ts);return `<details class="entry"><summary><b>${esc(r.topic)}</b><span class="meta">${d.getMonth()+1}/${d.getDate()} · ${L('口头禅','Fillers')} ${r.fillers??'–'} · ${L('卡壳','Pauses')} ${r.pauses}</span></summary><div class="lbl" style="margin-top:8px">${esc(catName(OLDCAT[r.cat]||r.cat))} · ${L(`查 ${r.r} 分钟 · 讲 ${r.s} 分钟`,`${r.r} min research · ${r.s} min speaking`)}</div><pre>${esc(r.tx||L('（无逐字稿）','(no transcript)'))}</pre><button class="ghost sm" data-del="${esc(r.id)}">${L('删除这条','Delete')}</button></details>`}).join(''):`<p class="lbl">${L('还没有记录。去「练习」抽一题吧。','No records yet. Go to Practice and draw a topic.')}</p>`;
  draw();
 }
 $('entries').onclick=e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;log=log.filter(r=>r.id!==id);saveLog();paintLog()};
 const svg=$('trend');
-function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=[...log].reverse().slice(-20);
- if(L.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="#5B6080">练两轮以上，这里会出现趋势线</text>`;return}
- const p=28,x=i=>p+i*(W-2*p)/(L.length-1);
- const line=(k,c)=>{const v=L.map(r=>r[k]).filter(n=>n!=null);if(!v.length)return'';const mx=Math.max(1,...v);const pts=L.map((r,i)=>r[k]==null?null:[x(i),H-p-(r[k]/mx)*(H-2*p)]).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')};
- svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="#F0E3E5" stroke-width="2"/>`+line('fillers','#C41E3A')+line('pauses','#FF8577')+(W>480?`<text x="${p}" y="${H-8}" font-size="12" fill="#5B6080">更早</text><text x="${W-p}" y="${H-8}" font-size="12" text-anchor="end" fill="#5B6080">最近</text>`:'')}
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const LG=[...log].reverse().slice(-20);
+ if(LG.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="#5B6080">${L('练两轮以上，这里会出现趋势线','Practice two or more rounds to see a trend')}</text>`;return}
+ const p=28,x=i=>p+i*(W-2*p)/(LG.length-1);
+ const line=(k,c)=>{const v=LG.map(r=>r[k]).filter(n=>n!=null);if(!v.length)return'';const mx=Math.max(1,...v);const pts=LG.map((r,i)=>r[k]==null?null:[x(i),H-p-(r[k]/mx)*(H-2*p)]).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')};
+ svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="#F0E3E5" stroke-width="2"/>`+line('fillers','#C41E3A')+line('pauses','#FF8577')+(W>480?`<text x="${p}" y="${H-8}" font-size="12" fill="#5B6080">${L('更早','Earlier')}</text><text x="${W-p}" y="${H-8}" font-size="12" text-anchor="end" fill="#5B6080">${L('最近','Latest')}</text>`:'')}
 new ResizeObserver(draw).observe(svg);
 // leaving prep for the log pauses the clock and coming back resumes it; while speaking the tab is locked
-$('tabPlay').onclick=()=>{$('play').classList.remove('hide');$('log').classList.add('hide');$('tabPlay').setAttribute('aria-pressed',true);$('tabLog').setAttribute('aria-pressed',false);if(screen===2&&autoPaused){autoPaused=false;resumePrep()}else if(screen!==2)document.title=BASE_TITLE};
-$('tabLog').onclick=()=>{if(phase!=='idle')return;if(screen===2&&prepOn&&!paused){autoPaused=true;pausePrep()}$('play').classList.add('hide');$('log').classList.remove('hide');$('tabLog').setAttribute('aria-pressed',true);$('tabPlay').setAttribute('aria-pressed',false);if(screen!==2)document.title='发言记录 · Airtime';paintLog()};
+$('tabPlay').onclick=()=>{$('play').classList.remove('hide');$('log').classList.add('hide');$('tabPlay').setAttribute('aria-pressed',true);$('tabLog').setAttribute('aria-pressed',false);if(screen===2&&autoPaused){autoPaused=false;resumePrep()}else if(screen!==2)document.title=baseTitle()};
+$('tabLog').onclick=()=>{if(phase!=='idle')return;if(screen===2&&prepOn&&!paused){autoPaused=true;pausePrep()}$('play').classList.add('hide');$('log').classList.remove('hide');$('tabLog').setAttribute('aria-pressed',true);$('tabPlay').setAttribute('aria-pressed',false);if(screen!==2)document.title=L('发言记录 · Airtime','History · Airtime');paintLog()};
+$('uiLang').onclick=()=>{if(phase!=='idle')return;UI=UI==='en'?'zh':'en';try{localStorage.setItem('airtime_ui',UI)}catch(e){}st.lang=UI==='en'?'en-US':'zh-CN';savePrefs();applyUI();paintLang();paintAI();
+ if(screen===1){if(spinning)return;st.topic='';st.redrawn=false;setup();resetReel()}else setup();
+ if(screen===4&&cur)analyse();if(!$('log').classList.contains('hide'))paintLog();if(screen===1||screen===4)document.title=baseTitle()};
+applyUI();document.title=baseTitle();
 setup();
 }
 </script>
