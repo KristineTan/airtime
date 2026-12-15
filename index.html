@@ -387,7 +387,7 @@ button,summary,a{touch-action:manipulation}
 <footer>Airtime Created by MkdwY</footer>
 
 <script>
-window.addEventListener('error',e=>{try{let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.className='errbar';document.body.appendChild(b)}b.textContent='页面出错了，请截图发给作者 · Something went wrong, please send a screenshot: '+(e.message||e.error||'')+(e.lineno?' (line '+e.lineno+')':'')}catch(x){}});
+window.addEventListener('error',e=>{try{const msg=String(e.message||'');if(!msg||/ResizeObserver|Script error/i.test(msg))return;let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.className='errbar';b.title='点一下关闭 · tap to close';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent='页面出错了，请截图发给作者 · Something went wrong, please send a screenshot: '+msg+(e.lineno?' (line '+e.lineno+')':'')}catch(x){}});
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -712,7 +712,7 @@ function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const LG
  const p=28,x=i=>p+i*(W-2*p)/(LG.length-1);
  const line=(k,c)=>{const v=LG.map(r=>r[k]).filter(n=>n!=null);if(!v.length)return'';const mx=Math.max(1,...v);const pts=LG.map((r,i)=>r[k]==null?null:[x(i),H-p-(r[k]/mx)*(H-2*p)]).filter(Boolean);return `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="${c}"/>`).join('')};
  svg.innerHTML=`<line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="#F0E3E5" stroke-width="2"/>`+line('fillers','#C41E3A')+line('pauses','#FF8577')+(W>480?`<text x="${p}" y="${H-8}" font-size="12" fill="#5B6080">${L('更早','Earlier')}</text><text x="${W-p}" y="${H-8}" font-size="12" text-anchor="end" fill="#5B6080">${L('最近','Latest')}</text>`:'')}
-new ResizeObserver(draw).observe(svg);
+let drawRaf=0;new ResizeObserver(()=>{cancelAnimationFrame(drawRaf);drawRaf=requestAnimationFrame(draw)}).observe(svg);
 // leaving prep for the log pauses the clock and coming back resumes it; while speaking the tab is locked
 $('tabPlay').onclick=()=>{$('play').classList.remove('hide');$('log').classList.add('hide');$('tabPlay').setAttribute('aria-pressed',true);$('tabLog').setAttribute('aria-pressed',false);if(screen===2&&autoPaused){autoPaused=false;resumePrep()}else if(screen!==2)document.title=baseTitle()};
 $('tabLog').onclick=()=>{if(phase!=='idle')return;if(screen===2&&prepOn&&!paused){autoPaused=true;pausePrep()}$('play').classList.add('hide');$('log').classList.remove('hide');$('tabLog').setAttribute('aria-pressed',true);$('tabPlay').setAttribute('aria-pressed',false);if(screen!==2)document.title=L('发言记录 · Airtime','History · Airtime');paintLog()};
