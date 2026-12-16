@@ -499,7 +499,7 @@ const FILL_ZH=['怎么说呢','就是说','那个','就是','然后','其实','�
 const FILL_EN=['you know','i mean','sort of','kind of','basically','actually','literally','um','uh','like'];
 let st={cat:'econ',r:3,s:1,lang:'zh-CN',setOpen:false,topic:'',qs:[],redrawn:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('airtime_prefs')||'{}'))}catch(e){}
-if(OLDCAT[st.cat])st.cat=OLDCAT[st.cat];if(!BANK[st.cat])st.cat='econ';if(![3,10].includes(st.r))st.r=3;const SDUR={1:1,3:1,10:2};st.s=SDUR[st.r]; // speaking time follows prep time; old stored stime pref is ignored
+if(OLDCAT[st.cat])st.cat=OLDCAT[st.cat];if(!BANK[st.cat])st.cat='econ';if(![3,10].includes(st.r))st.r=3;const SDUR={1:1,3:1,10:3};st.s=SDUR[st.r]; // speaking time follows prep time; old stored stime pref is ignored
 st.s=SDUR[st.r];if(!['zh-CN','en-US'].includes(st.lang))st.lang='zh-CN';
 let log=[];try{log=JSON.parse(localStorage.getItem('airtime_log')||'[]')}catch(e){log=[]}
 const savePrefs=()=>{try{localStorage.setItem('airtime_prefs',JSON.stringify({cat:st.cat,r:st.r,lang:st.lang,setOpen:!!st.setOpen}))}catch(e){}};
